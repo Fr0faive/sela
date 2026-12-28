@@ -80,11 +80,9 @@ struct PrayerCountdown: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            let remaining = Int(max(0, occurrence.instant.timeIntervalSince(context.date)).rounded(.up))
-            let countdown = String(format: "%02d:%02d:%02d", remaining / 3600, remaining / 60 % 60, remaining % 60)
             HStack(spacing: 5) {
                 Text(verbatim: occurrence.time.title)
-                Text(verbatim: countdown)
+                Text(verbatim: occurrence.countdown(at: context.date))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
@@ -95,13 +93,43 @@ struct PrayerCountdown: View {
     }
 }
 
-struct PrayerAlertView: View {
+struct PrayerNotchView: View {
+    static let sideWidth: CGFloat = 76
+
     let occurrence: PrayerOccurrence
+    let notchWidth: CGFloat
+    let isAlert: Bool
 
     var body: some View {
-        Label("\(occurrence.time.title) prayer time", systemImage: "bell.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.mint)
-            .lineLimit(1)
+        HStack(spacing: 0) {
+            Text(verbatim: occurrence.time.title)
+                .frame(width: Self.sideWidth)
+
+            Color.clear.frame(width: notchWidth)
+                .accessibilityHidden(true)
+
+            Group {
+                if isAlert {
+                    Text("Now")
+                } else {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(verbatim: occurrence.countdown(at: context.date))
+                            .monospacedDigit()
+                    }
+                }
+            }
+            .frame(width: Self.sideWidth)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(isAlert ? Color.mint : Color.white)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private extension PrayerOccurrence {
+    func countdown(at date: Date) -> String {
+        let remaining = Int(max(0, instant.timeIntervalSince(date)).rounded(.up))
+        return String(format: "%02d:%02d:%02d", remaining / 3600, remaining / 60 % 60, remaining % 60)
     }
 }
