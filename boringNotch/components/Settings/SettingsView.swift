@@ -54,6 +54,9 @@ struct SettingsView: View {
                 NavigationLink(value: "Developer") {
                     Label("Developer", systemImage: "terminal")
                 }
+                NavigationLink(value: "PrayerSchedule") {
+                    Label("Jadwal Sholat", systemImage: "moon.stars")
+                }
                 NavigationLink(value: "Shortcuts") {
                     Label("Shortcuts", systemImage: "keyboard")
                 }
@@ -90,6 +93,8 @@ struct SettingsView: View {
                     Shelf()
                 case "Developer":
                     DeveloperSettings()
+                case "PrayerSchedule":
+                    PrayerSettingsView()
                 case "Shortcuts":
                     Shortcuts()
                 case "Extensions":

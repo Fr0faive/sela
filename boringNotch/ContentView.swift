@@ -25,6 +25,7 @@ struct ContentView: View {
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject private var devStatus = DevStatusStore.shared
     @ObservedObject private var focusTimer = FocusTimer.shared
+    @ObservedObject private var prayer = PrayerStatusStore.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
@@ -83,6 +84,9 @@ struct ContentView: View {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         }
 
+        if vm.notchState == .closed, canShowPrayerRow, prayer.alert != nil {
+            chinWidth = max(chinWidth, min(openNotchSize.width - 40, vm.closedNotchSize.width + 140))
+        }
         return chinWidth
     }
 
@@ -105,6 +109,11 @@ struct ContentView: View {
               vm.effectiveClosedNotchHeight > 0, !coordinator.helloAnimationRunning,
               !coordinator.sneakPeek.show, !coordinator.expandingView.show else { return nil }
         return focusTimer.session
+    }
+
+    private var canShowPrayerRow: Bool {
+        prayer.preferences.enabled && !coordinator.helloAnimationRunning
+            && (vm.notchState == .open || !vm.hideOnClosed && vm.effectiveClosedNotchHeight > 0)
     }
 
     var body: some View {
@@ -343,6 +352,18 @@ struct ContentView: View {
                               .padding(.bottom, 6)
                       }
 
+                      if canShowPrayerRow, let alert = prayer.alert {
+                          PrayerAlertView(occurrence: alert)
+                              .frame(width: vm.notchState == .closed ? max(0, computedChinWidth - 20) : nil)
+                              .frame(maxWidth: vm.notchState == .open ? .infinity : nil)
+                              .padding(.bottom, 6)
+                      } else if canShowPrayerRow, vm.notchState == .closed,
+                                !coordinator.sneakPeek.show, !coordinator.expandingView.show, let next = prayer.next {
+                          PrayerCountdown(occurrence: next)
+                              .frame(width: max(140, computedChinWidth - 20))
+                              .padding(.bottom, 6)
+                      }
+
                       if coordinator.sneakPeek.show {
                           if (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && !Defaults[.inlineHUD] && vm.notchState == .closed {
                               SystemEventIndicatorModifier(
@@ -394,6 +415,8 @@ struct ContentView: View {
                         ShelfView()
                     case .dev:
                         DevTabView()
+                    case .prayer:
+                        PrayerScheduleView()
                     }
                 }
                 .transition(

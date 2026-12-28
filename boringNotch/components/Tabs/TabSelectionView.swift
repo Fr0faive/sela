@@ -17,16 +17,18 @@ struct TabModel: Identifiable {
 let tabs = [
     TabModel(label: "Home", icon: "house.fill", view: .home),
     TabModel(label: "Shelf", icon: "tray.fill", view: .shelf),
-    TabModel(label: "Dev", icon: "terminal", view: .dev)
+    TabModel(label: "Dev", icon: "terminal", view: .dev),
+    TabModel(label: "Jadwal Sholat", icon: "moon.stars", view: .prayer)
 ]
 
 struct TabSelectionView: View {
     let showShelf: Bool
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @ObservedObject private var prayer = PrayerStatusStore.shared
     @Namespace var animation
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(tabs.filter { showShelf || $0.view != .shelf }) { tab in
+            ForEach(tabs.filter { (showShelf || $0.view != .shelf) && (prayer.preferences.enabled || $0.view != .prayer) }) { tab in
                     TabButton(label: tab.label, icon: tab.icon, selected: coordinator.currentView == tab.view) {
                         withAnimation(.smooth) {
                             coordinator.currentView = tab.view
