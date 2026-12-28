@@ -9,6 +9,7 @@ struct DeveloperSettings: View {
     @Default(.agentNotificationsEnabled) private var agentNotificationsEnabled
     @Default(.quickSnippetsEnabled) private var quickSnippetsEnabled
     @Default(.dockerControlsEnabled) private var dockerControlsEnabled
+    @Default(.cacheCleanerEnabled) private var cacheCleanerEnabled
 
     var body: some View {
         Form {
@@ -27,6 +28,9 @@ struct DeveloperSettings: View {
                 Toggle("Container controls", isOn: $dockerControlsEnabled)
             } footer: {
                 Text("List, start, and stop containers in the local Docker context or Podman connection.")
+            }
+            Section {
+                Toggle("Cache cleaner", isOn: $cacheCleanerEnabled)
             }
         }
         .navigationTitle("Developer")

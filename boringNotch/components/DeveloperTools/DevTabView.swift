@@ -2,7 +2,7 @@ import Defaults
 import SwiftUI
 
 private enum DevSection: String, CaseIterable {
-    case activity, focus, snippets, docker
+    case activity, focus, snippets, docker, cache
 
     var title: LocalizedStringKey {
         switch self {
@@ -10,6 +10,7 @@ private enum DevSection: String, CaseIterable {
         case .focus: "Focus Timer"
         case .snippets: "Snippets"
         case .docker: "Containers"
+        case .cache: "Cache"
         }
     }
 }
@@ -18,6 +19,7 @@ struct DevTabView: View {
     @Default(.focusTimerEnabled) private var focusTimerEnabled
     @Default(.quickSnippetsEnabled) private var quickSnippetsEnabled
     @Default(.dockerControlsEnabled) private var dockerControlsEnabled
+    @Default(.cacheCleanerEnabled) private var cacheCleanerEnabled
     @AppStorage("selectedDevSection") private var selected: DevSection = .activity
 
     private var available: [DevSection] {
@@ -27,6 +29,7 @@ struct DevTabView: View {
             case .focus: focusTimerEnabled
             case .snippets: quickSnippetsEnabled
             case .docker: dockerControlsEnabled
+            case .cache: cacheCleanerEnabled
             }
         }
     }
@@ -56,6 +59,8 @@ struct DevTabView: View {
                 SnippetTabView()
             case .docker:
                 DockerTabView()
+            case .cache:
+                CacheCleanerView()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
