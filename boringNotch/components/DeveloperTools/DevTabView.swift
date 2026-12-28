@@ -11,6 +11,8 @@ struct DevTabView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            DevStatusRows()
+
             Text("TCP Listeners")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
