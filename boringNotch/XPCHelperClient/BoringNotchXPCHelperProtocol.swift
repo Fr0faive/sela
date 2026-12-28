@@ -22,5 +22,7 @@ import Foundation
     func setScreenBrightness(_ value: Float, with reply: @escaping (Bool) -> Void)
     func devListeners(with reply: @escaping (Data?, NSError?) -> Void)
     func terminateDevListener(_ data: Data, with reply: @escaping (NSError?) -> Void)
+    func dockerSnapshot(with reply: @escaping (Data?, NSError?) -> Void)
+    func performDockerAction(_ data: Data, with reply: @escaping (NSError?) -> Void)
 }
 

@@ -8,6 +8,7 @@ extension Defaults.Keys {
 struct DeveloperSettings: View {
     @Default(.agentNotificationsEnabled) private var agentNotificationsEnabled
     @Default(.quickSnippetsEnabled) private var quickSnippetsEnabled
+    @Default(.dockerControlsEnabled) private var dockerControlsEnabled
 
     var body: some View {
         Form {
@@ -22,6 +23,11 @@ struct DeveloperSettings: View {
                 Text("Snippets are saved on this Mac. Keep passwords and tokens in a password manager.")
             }
             FocusTimerSettings()
+            Section {
+                Toggle("Docker controls", isOn: $dockerControlsEnabled)
+            } footer: {
+                Text("List, start, and stop containers in the active local Docker context.")
+            }
         }
         .navigationTitle("Developer")
         .onChange(of: agentNotificationsEnabled) { _, enabled in

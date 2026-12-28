@@ -117,9 +117,7 @@ struct SnippetPanelView: View {
     private func row(for snippet: Snippet) -> some View {
         HStack {
             Button {
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                if pasteboard.setString(snippet.text, forType: .string) {
+                if snippet.copyToPasteboard() {
                     onClose()
                 } else {
                     errorMessage = String(localized: "Could not copy this snippet.")
@@ -192,6 +190,7 @@ struct SnippetPanelView: View {
             defer { saving = false }
             do {
                 snippets = try await SnippetLibrary.shared.save(snippet)
+                NotificationCenter.default.post(name: .snippetsDidChange, object: nil)
                 self.draftID = nil
                 errorMessage = nil
                 focus = .search
@@ -207,6 +206,7 @@ struct SnippetPanelView: View {
             defer { saving = false }
             do {
                 snippets = try await SnippetLibrary.shared.delete(snippet.id)
+                NotificationCenter.default.post(name: .snippetsDidChange, object: nil)
                 errorMessage = nil
             } catch {
                 errorMessage = String(localized: "Could not delete this snippet.")
