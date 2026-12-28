@@ -29,6 +29,11 @@ struct DeveloperSettings: View {
             }
             FocusTimerSettings()
             Section {
+                Defaults.Toggle("Clipboard history", key: .clipboardHistoryEnabled)
+            } footer: {
+                Text("Keep copied text, links, and images until Sela quits.")
+            }
+            Section {
                 Toggle("Container controls", isOn: $dockerControlsEnabled)
             } footer: {
                 Text("List, start, and stop containers in the local Docker context or Podman connection.")

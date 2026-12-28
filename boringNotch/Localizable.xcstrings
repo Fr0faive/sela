@@ -2917,6 +2917,9 @@
         }
       }
     },
+    "Automatic" : {
+
+    },
     "Automatically check for updates" : {
       "localizations" : {
         "ar" : {
@@ -5258,6 +5261,9 @@
     "City" : {
 
     },
+    "Clear History" : {
+
+    },
     "Clear slot" : {
       "localizations" : {
         "ar" : {
@@ -5357,6 +5363,9 @@
           }
         }
       }
+    },
+    "Clipboard" : {
+
     },
     "Close" : {
       "localizations" : {
@@ -6073,7 +6082,13 @@
     "Copied" : {
 
     },
+    "Copied image" : {
+
+    },
     "Copies the snippet to the clipboard" : {
+
+    },
+    "Copy failed" : {
 
     },
     "Copy items on drag" : {
@@ -6177,6 +6192,12 @@
       }
     },
     "Copy snippet" : {
+
+    },
+    "Copy text, links, or images to see them here." : {
+
+    },
+    "Copy to clipboard" : {
 
     },
     "Corner radius scaling" : {
@@ -7198,6 +7219,9 @@
       }
     },
     "Delete" : {
+
+    },
+    "Delete clipboard entry" : {
 
     },
     "Delete this snippet?" : {
@@ -9739,6 +9763,9 @@
     "Focus: %lld min" : {
 
     },
+    "Full Focus" : {
+
+    },
     "Full screen behavior" : {
       "localizations" : {
         "ar" : {
@@ -10744,6 +10771,9 @@
           }
         }
       }
+    },
+    "Hide during media playback" : {
+
     },
     "Hide for all apps" : {
       "localizations" : {
@@ -12047,6 +12077,9 @@
       }
     },
     "It’s time for %@ prayer." : {
+
+    },
+    "Keep copied text, links, and images until Sela quits." : {
 
     },
     "Keep passwords and tokens in a password manager." : {
@@ -15192,6 +15225,9 @@
         }
       }
     },
+    "No matching clipboard entries." : {
+
+    },
     "No matching snippets." : {
 
     },
@@ -15400,6 +15436,9 @@
           }
         }
       }
+    },
+    "Notch display" : {
+
     },
     "Notch height on non-notch displays" : {
       "localizations" : {
@@ -18352,6 +18391,9 @@
 
     },
     "Scan again" : {
+
+    },
+    "Search clipboard text" : {
 
     },
     "Search or Manage Snippets" : {

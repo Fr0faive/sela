@@ -1,10 +1,21 @@
 import Defaults
 import SwiftUI
 
+extension FocusNotchDisplayMode: Defaults.Serializable {
+    var title: LocalizedStringKey {
+        switch self {
+        case .automatic: "Automatic"
+        case .hideDuringMedia: "Hide during media playback"
+        case .fullFocus: "Full Focus"
+        }
+    }
+}
+
 extension Defaults.Keys {
     static let focusTimerEnabled = Key<Bool>("focusTimerEnabled", default: true)
     static let focusMinutes = Key<Int>("focusTimerFocusMinutes", default: 25)
     static let restMinutes = Key<Int>("focusTimerRestMinutes", default: 5)
+    static let focusNotchDisplayMode = Key<FocusNotchDisplayMode>("focusNotchDisplayMode", default: .automatic)
 }
 
 extension FocusTimer {
@@ -32,6 +43,7 @@ struct FocusTimerSettings: View {
     @Default(.focusTimerEnabled) private var enabled
     @Default(.focusMinutes) private var focusMinutes
     @Default(.restMinutes) private var restMinutes
+    @Default(.focusNotchDisplayMode) private var notchDisplayMode
 
     var body: some View {
         Section {
@@ -40,6 +52,12 @@ struct FocusTimerSettings: View {
                 .disabled(!enabled)
             Stepper("Break: \(restMinutes) min", value: $restMinutes, in: FocusTimer.restMinuteRange)
                 .disabled(!enabled)
+            Picker("Notch display", selection: $notchDisplayMode) {
+                ForEach(FocusNotchDisplayMode.allCases, id: \.self) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            .disabled(!enabled)
         } footer: {
             Text("Music pauses when the break starts. Resume playback from your player when you’re ready.")
         }
