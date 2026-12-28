@@ -29,7 +29,9 @@ cd boring.notch
 open boringNotch.xcodeproj
 ```
 
-Run the `boringNotch` scheme in Xcode. The app and XPC helper identifiers are `io.github.fr0faive.sela` and `io.github.fr0faive.sela.helper`. Terminal integrations use the `sela` URL scheme.
+Select the `Sela` scheme and choose **Product → Run** in Xcode. This uses a Debug build with ad hoc signing for local development. Release builds use Hardened Runtime and need the app and embedded frameworks signed with the same Apple Developer Team.
+
+The app and XPC helper identifiers are `io.github.fr0faive.sela` and `io.github.fr0faive.sela.helper`. Terminal integrations use the `sela` URL scheme.
 
 ## License and credits
 
