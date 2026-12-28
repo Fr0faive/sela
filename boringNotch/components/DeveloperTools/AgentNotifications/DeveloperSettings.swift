@@ -15,7 +15,7 @@ struct DeveloperSettings: View {
     var body: some View {
         Form {
             Section {
-                Defaults.Toggle("Show Dev tab", key: .devTabEnabled)
+                Defaults.Toggle("Enable Dev Tab", key: .devTabEnabled)
             }
             Section {
                 Toggle("AI agent notifications", isOn: $agentNotificationsEnabled)
