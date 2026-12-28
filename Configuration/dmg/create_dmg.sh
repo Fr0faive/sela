@@ -96,7 +96,7 @@ echo "Creating DMG via dmgbuild: app=$DMG_APP_PATH output=$DMG_OUTPUT volume=$DM
 # Validate inputs early to give clearer errors for common typos
 if [ ! -e "$DMG_APP_PATH" ]; then
   echo "Error: App path not found: $DMG_APP_PATH" >&2
-  echo "Make sure you passed the correct .app path (e.g. Release/Boring Notch.app)" >&2
+  echo "Make sure you passed the correct .app path (e.g. Release/Sela.app)" >&2
   exit 2
 fi
 
@@ -106,7 +106,7 @@ if [ ! -d "$DMG_APP_PATH" ]; then
 fi
 
 REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
-NOTICE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/boring-notch-dmg.XXXXXX")"
+NOTICE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sela-dmg.XXXXXX")"
 trap 'rm -rf -- "$NOTICE_DIR"' EXIT
 export DMG_LICENSES_PATH="$NOTICE_DIR/Licenses"
 mkdir -p "$DMG_LICENSES_PATH"

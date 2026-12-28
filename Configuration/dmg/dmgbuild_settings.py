@@ -8,7 +8,7 @@ import os
 #  - DMG_LICENSES_PATH: path to the folder containing distribution notices
 
 APP_PATH = os.environ.get('DMG_APP_PATH')
-VOLUME_NAME = os.environ.get('DMG_VOLUME_NAME', 'Boring Notch')
+VOLUME_NAME = os.environ.get('DMG_VOLUME_NAME', 'Sela')
 BACKGROUND = os.environ.get('DMG_BACKGROUND', '')
 BADGE_ICON = os.environ.get('DMG_BADGE_ICON', '')
 LICENSES = os.environ.get('DMG_LICENSES_PATH')
@@ -39,7 +39,7 @@ window_rect = ((0, 0), (660, 400))
 icon_size = 128
 
 # Icon locations: map filename (or bundle name) -> (x, y) in window coords
-app_basename = os.path.basename(APP_PATH) if APP_PATH else 'Boring Notch.app'
+app_basename = os.path.basename(APP_PATH) if APP_PATH else 'Sela.app'
 icon_locations = {
     app_basename: (150, 180),
     'Applications': (510, 180),

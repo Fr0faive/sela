@@ -108,7 +108,7 @@ struct DevActivityView: View {
             Text("Terminate \(listener.processName) (PID \(listener.id.process.pid))?")
                 .font(.callout.weight(.medium))
                 .lineLimit(2)
-            Text("Boring Notch will send SIGTERM to the process listening on port \(listener.id.port).")
+            Text("Sela will send SIGTERM to the process listening on port \(listener.id.port).")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {

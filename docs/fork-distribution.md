@@ -1,4 +1,4 @@
-# Distributing this fork
+# Distributing Sela
 
 This fork retains the GNU GPL version 3 and the original contributors' notices.
 Keep the original [LICENSE](../LICENSE), the dated [fork notice](../NOTICE),
@@ -24,19 +24,20 @@ accompanied by the required material for the actual build.
 See [GPLv3 sections 4–6](https://gcc.gnu.org/onlinedocs/libstdc%2B%2B/manual/manual/appendix_gpl.html)
 for the terms on conveying source and binaries.
 
-## Change the release identity
+## Sela release identity
 
-- Choose a distinct product name and app icon. Credit Boring Notch and
-  TheBoredTeam as the upstream project in the README, the notice, and About.
-  Check the name and any artwork you plan to redistribute before publishing.
-- Choose a reverse-DNS bundle ID under your namespace. Update the app and
-  helper bundle IDs, XPC service name, URL scheme, hook guide, packaging, and
-  release workflow references together. The sandbox gives the new app its own
-  container. Keep the old install and its data available while you verify any
-  transfer of preferences, snippets, or saved file access.
-- Before publishing a fork build, set up the fork's Sparkle feed and signing
-  key or turn off update checks for that build. Point download links, the
-  Homebrew cask, and any release automation to the fork.
+- The app bundle ID is `io.github.fr0faive.sela` and the XPC service is
+  `io.github.fr0faive.sela.helper`. Sela uses the `sela` URL scheme. Its
+  sandbox has a separate container from Boring Notch. Keep the old install
+  available when transferring existing preferences, snippets, or saved file access.
+- Sela ships with automatic updates disabled until `SUFeedURL` and
+  `SUPublicEDKey` are configured in `boringNotch/Info.plist`. Use a feed such
+  as `https://fr0faive.github.io/boring.notch/sela-appcast.xml` once Pages
+  is set up, and the public Sparkle key that matches the fork's release
+  signing key. The earlier Boring Notch appcast is retained for reference.
+- GitHub Actions creates `Sela.dmg` and `Sela-nightly.dmg`. Homebrew publishing
+  is optional and uses `HOMEBREW_TAP_NAME` to select a tap owned by the fork's
+  repository owner.
 - For direct macOS distribution with Gatekeeper verification, sign with your
   Developer ID Application certificate and notarize the release. See
   [Apple's notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)

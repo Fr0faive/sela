@@ -33,7 +33,7 @@ class WorkflowSmokeTests(unittest.TestCase):
 
     def test_nightly_uses_the_fixed_rolling_tag_and_asset(self) -> None:
         self.assertIn("TAG: nightly", self.nightly)
-        self.assertIn("ASSET_NAME: boringNotch-nightly.dmg", self.nightly)
+        self.assertIn("ASSET_NAME: Sela-nightly.dmg", self.nightly)
         self.assertNotRegex(self.nightly, r'TAG="nightly-\$')
         self.assertNotRegex(self.nightly, r"ASSET_NAME=\"boringNotch-\$")
 
@@ -42,11 +42,11 @@ class WorkflowSmokeTests(unittest.TestCase):
         self.assertNotIn("Nightly ${BRANCH_NAME}\n", self.nightly.replace("Nightly ${BRANCH_NAME}</h2>", ""))
 
     def test_nightly_appcast_targets_the_fixed_release_url(self) -> None:
-        self.assertIn("appcast-dev.xml", self.nightly)
+        self.assertIn("sela-appcast-dev.xml", self.nightly)
         # TAG is pinned to `nightly` below, so this prefix always resolves to
         # .../releases/download/nightly/.
         self.assertIn(
-            "https://github.com/TheBoredTeam/boring.notch/releases/download/${TAG}/",
+            "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}/",
             self.nightly,
         )
         self.assertIn("TAG: nightly", self.nightly)
@@ -179,7 +179,7 @@ class WorkflowSmokeTests(unittest.TestCase):
         # read from live main so a beta published after the source snapshot is
         # still part of the ceiling.
         self.assertIn(
-            'APPCAST_SOURCES="updater/${APPCAST_FILE}@${SOURCE_SHA} updater/appcast.xml@main"',
+            'APPCAST_SOURCES="updater/${APPCAST_FILE}@${SOURCE_SHA} updater/sela-appcast.xml@main"',
             self.nightly,
         )
         self.assertIn("for APPCAST_SOURCE in ${APPCAST_SOURCES}", self.nightly)
@@ -217,7 +217,7 @@ class WorkflowSmokeTests(unittest.TestCase):
         # Identical cross-channel ceiling: max sparkle:version across the dev
         # appcast at the built source and the stable/beta appcast at live main.
         self.assertIn(
-            'APPCAST_SOURCES="updater/appcast-dev.xml@${SOURCE_SHA} updater/appcast.xml@main"',
+            'APPCAST_SOURCES="updater/sela-appcast-dev.xml@${SOURCE_SHA} updater/sela-appcast.xml@main"',
             self.release,
         )
         self.assertIn("for APPCAST_SOURCE in ${APPCAST_SOURCES}", self.release)
@@ -252,7 +252,7 @@ class WorkflowSmokeTests(unittest.TestCase):
         self.assertEqual(build_number, 279)
         for workflow in (self.nightly, self.release):
             with self.subTest(workflow="branch-aware appcasts"):
-                self.assertIn("@${SOURCE_SHA} updater/appcast.xml@main", workflow)
+                self.assertIn("@${SOURCE_SHA} updater/sela-appcast.xml@main", workflow)
                 self.assertIn("?ref=${APPCAST_REF}", workflow)
                 self.assertIn("BUILD_NUMBER=\"$(( RELEASED > BASE_BUILD ?", workflow)
 
@@ -294,7 +294,7 @@ class WorkflowSmokeTests(unittest.TestCase):
     def test_nightly_configures_a_dedicated_dev_channel(self) -> None:
         # The app-channel implementation is maintained separately from this
         # workflow change; pin the pipeline-side channel contract here.
-        self.assertIn("appcast-dev.xml", self.nightly)
+        self.assertIn("sela-appcast-dev.xml", self.nightly)
         self.assertIn('--channel "${BRANCH_NAME}"', self.nightly)
         self.assertIn("Prepare single nightly appcast input", self.nightly)
 
@@ -307,44 +307,27 @@ class WorkflowSmokeTests(unittest.TestCase):
         for removed in ("immutable", ".immutable", "immutable-release"):
             self.assertNotIn(removed, self.nightly)
 
-    def test_built_product_is_named_boring_notch(self) -> None:
-        # The Xcode product and app bundle are "Boring Notch", while the public
-        # DMG keeps the legacy boringNotch.dmg name for download/appcast
-        # compatibility. The project/target/scheme remain boringNotch.
+    def test_built_product_and_artifacts_use_the_sela_identity(self) -> None:
         pbxproj = (
             REPOSITORY_ROOT / "boringNotch.xcodeproj" / "project.pbxproj"
         ).read_text(encoding="utf-8")
-        self.assertEqual(pbxproj.count('PRODUCT_NAME = "Boring Notch";'), 2)
-        self.assertEqual(pbxproj.count('INFOPLIST_KEY_CFBundleName = "Boring Notch";'), 2)
-        self.assertEqual(pbxproj.count('INFOPLIST_KEY_CFBundleDisplayName = "Boring Notch";'), 2)
+        self.assertEqual(pbxproj.count("PRODUCT_NAME = Sela;"), 2)
+        self.assertEqual(pbxproj.count("INFOPLIST_KEY_CFBundleName = Sela;"), 2)
+        self.assertEqual(pbxproj.count("INFOPLIST_KEY_CFBundleDisplayName = Sela;"), 2)
+        self.assertEqual(pbxproj.count("PRODUCT_BUNDLE_IDENTIFIER = io.github.fr0faive.sela;"), 2)
+        self.assertEqual(pbxproj.count("PRODUCT_BUNDLE_IDENTIFIER = io.github.fr0faive.sela.helper;"), 2)
 
-        # Reusable build: archives under the project name, exports the app under
-        # APP_NAME, and publishes the compatibility DMG under PROJECT_NAME.
-        self.assertIn("APP_NAME: Boring Notch", self.build_reusable)
+        for workflow in (self.build_reusable, self.release, self.nightly):
+            self.assertIn("APP_NAME: Sela", workflow)
+            self.assertIn("name: ${{ env.APP_NAME }}.dmg", workflow)
+            self.assertNotIn("TheBoredTeam/", workflow)
         self.assertIn('"Release/$APP_NAME.app"', self.build_reusable)
-        self.assertIn('"Release/$PROJECT_NAME.dmg"', self.build_reusable)
-        self.assertIn('name: ${{ env.PROJECT_NAME }}.dmg', self.build_reusable)
-        self.assertNotIn("Release/$PROJECT_NAME.app", self.build_reusable)
-        self.assertNotIn("Release/$APP_NAME.dmg", self.build_reusable)
-
-        # Release pipeline: draft download, artifact download, release upload,
-        # embedded notes, and the Homebrew cask all use the legacy DMG name.
-        self.assertIn("APP_NAME: Boring Notch", self.release)
-        self.assertIn('--pattern "$PROJECT_NAME.dmg"', self.release)
-        self.assertIn('name: ${{ env.PROJECT_NAME }}.dmg', self.release)
-        self.assertIn('"Release/$PROJECT_NAME.dmg"', self.release)
-        self.assertIn("printf '%s' \"$RELEASE_NOTES\" > \"Release/${PROJECT_NAME}.html\"", self.release)
-        self.assertIn("/${PROJECT_NAME}.dmg", self.release)
-        self.assertIn('app "Boring Notch.app"', self.release)
-        self.assertNotIn("Boring%20Notch.dmg", self.release)
-        self.assertNotIn('app "boringNotch.app"', self.release)
-
-        # Nightly: downloads the compatibility artifact, then renames it to the
-        # fixed rolling asset name (which is intentionally unchanged).
-        self.assertIn("APP_NAME: Boring Notch", self.nightly)
-        self.assertIn('name: ${{ env.PROJECT_NAME }}.dmg', self.nightly)
-        self.assertIn('mv "Release/${PROJECT_NAME}.dmg" "Release/${ASSET_NAME}"', self.nightly)
-        self.assertNotIn("${APP_NAME}.dmg", self.nightly)
+        self.assertIn('"Release/$APP_NAME.dmg"', self.build_reusable)
+        self.assertIn('--pattern "$APP_NAME.dmg"', self.release)
+        self.assertIn('app "Sela.app"', self.release)
+        self.assertIn("vars.HOMEBREW_TAP_NAME != ''", self.release)
+        self.assertIn('mv "Release/${APP_NAME}.dmg" "Release/${ASSET_NAME}"', self.nightly)
+        self.assertIn("--bundle-identifier io.github.fr0faive.sela", self.manual_build)
 
     def test_stable_and_beta_workflows_are_unchanged(self) -> None:
         # Stable/beta live in release.yml; pin the load-bearing invariants the
@@ -352,7 +335,7 @@ class WorkflowSmokeTests(unittest.TestCase):
         self.assertIn("APPCAST_OUT=\"appcast-beta.xml\"", self.release)
         self.assertIn("APPCAST_OUT=\"appcast-stable.xml\"", self.release)
         self.assertIn("merge_appcast_channel.py", self.release)
-        self.assertIn("updater/appcast.xml", self.release)
+        self.assertIn("updater/sela-appcast.xml", self.release)
         self.assertIn("publish_stable", self.release)
         self.assertIn("publish_beta", self.release)
         self.assertNotIn("boringNotch-nightly.dmg", self.release)

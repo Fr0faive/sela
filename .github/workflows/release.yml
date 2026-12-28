@@ -1,4 +1,4 @@
-name: "Deploy Boring Notch"
+name: "Deploy Sela"
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions:
 
 env:
   PROJECT_NAME: boringNotch
-  APP_NAME: Boring Notch
+  APP_NAME: Sela
   BETA_CHANNEL_NAME: beta
 
 jobs:
@@ -183,7 +183,7 @@ jobs:
           # the last release on any channel. The dev appcast belongs to the
           # built source snapshot, but stable/beta must be read from live main:
           # the release source is a dev PR head and can predate a beta commit.
-          APPCAST_SOURCES="updater/appcast-dev.xml@${SOURCE_SHA} updater/appcast.xml@main"
+          APPCAST_SOURCES="updater/sela-appcast-dev.xml@${SOURCE_SHA} updater/sela-appcast.xml@main"
           RELEASED="$(for APPCAST_SOURCE in ${APPCAST_SOURCES}; do
             APPCAST="${APPCAST_SOURCE%@*}"
             APPCAST_REF="${APPCAST_SOURCE##*@}"
@@ -293,17 +293,17 @@ jobs:
           set -euo pipefail
           gh release download "v${VERSION}" \
             --repo "$GITHUB_REPOSITORY" \
-            --pattern "$PROJECT_NAME.dmg" \
+            --pattern "$APP_NAME.dmg" \
             --dir Release
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: ${{ needs.preparation.outputs.resume == 'false' }}
         with:
-          name: ${{ env.PROJECT_NAME }}.dmg
+          name: ${{ env.APP_NAME }}.dmg
           path: Release
 
       - name: Create embedded release notes
-        run: printf '%s' "$RELEASE_NOTES" > "Release/${PROJECT_NAME}.html"
+        run: printf '%s' "$RELEASE_NOTES" > "Release/${APP_NAME}.html"
 
       - name: Fetch Sparkle generate_appcast
         uses: ./.github/actions/fetch-generate-appcast
@@ -325,8 +325,8 @@ jobs:
           fi
           printf '%s' "$SPARKLE_PRIVATE_KEY" | "$RUNNER_TEMP/generate_appcast" \
             --ed-key-file - \
-            --link "https://github.com/TheBoredTeam/boring.notch/releases" \
-            --download-url-prefix "https://github.com/TheBoredTeam/boring.notch/releases/download/v${VERSION}/" \
+            --link "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases" \
+            --download-url-prefix "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/" \
             --embed-release-notes \
             "${CHANNEL_ARGS[@]}" \
             -o "$APPCAST_OUT" \
@@ -352,10 +352,13 @@ jobs:
           if [[ "$IS_BETA" == "true" ]]; then
             RELEASE_FLAGS+=(--prerelease)
           fi
-          gh release create "$TAG" "Release/$PROJECT_NAME.dmg" \
+          NOTES_FILE="$RUNNER_TEMP/sela-release-notes.md"
+          printf '%s\n\n[Source for this build](%s/%s/archive/%s.tar.gz)\n' \
+            "$NOTES" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$SOURCE_SHA" > "$NOTES_FILE"
+          gh release create "$TAG" "Release/$APP_NAME.dmg" \
             --target "$SOURCE_SHA" \
             --title "${TAG} - ${TITLE}" \
-            --notes "$NOTES" \
+            --notes-file "$NOTES_FILE" \
             "${RELEASE_FLAGS[@]}"
           echo "Created draft release ${TAG} targeting ${SOURCE_SHA}."
 
@@ -452,8 +455,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          cp appcast-stable.xml updater/appcast.xml
-          git add updater/appcast.xml
+          cp appcast-stable.xml updater/sela-appcast.xml
+          git add updater/sela-appcast.xml
           if git diff --cached --quiet; then
             echo "Appcast already up to date; nothing to commit."
             exit 0
@@ -528,10 +531,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           python3 .github/scripts/merge_appcast_channel.py \
-            updater/appcast.xml \
+            updater/sela-appcast.xml \
             appcast-beta.xml \
             "$BETA_CHANNEL_NAME"
-          git add updater/appcast.xml
+          git add updater/sela-appcast.xml
           if git diff --cached --quiet; then
             echo "Published appcast already contains v${VERSION}."
             exit 0
@@ -570,7 +573,7 @@ jobs:
 
   upgrade-brew:
     name: Update Homebrew cask
-    if: ${{ always() && needs.preparation.result == 'success' && ((needs.preparation.outputs.is_beta == 'true' && needs.publish_beta.result == 'success') || (needs.preparation.outputs.is_beta == 'false' && needs.publish_stable.result == 'success')) }}
+    if: ${{ always() && vars.HOMEBREW_TAP_NAME != '' && needs.preparation.result == 'success' && ((needs.preparation.outputs.is_beta == 'true' && needs.publish_beta.result == 'success') || (needs.preparation.outputs.is_beta == 'false' && needs.publish_stable.result == 'success')) }}
     needs: [preparation, publish, publish_beta, publish_stable]
     runs-on: ubuntu-latest
     env:
@@ -580,7 +583,7 @@ jobs:
       - name: Generate cask files
         run: |
           set -euo pipefail
-          DMG_URL="https://github.com/TheBoredTeam/boring.notch/releases/download/v${VERSION}/${PROJECT_NAME}.dmg"
+          DMG_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/${APP_NAME}.dmg"
 
           # Retry SHA calculation (release may need a moment to propagate)
           for attempt in 1 2 3; do
@@ -598,43 +601,36 @@ jobs:
             url "${DMG_URL}"
             name "${DISPLAY_NAME}"
             desc "${DESC}"
-            homepage "https://github.com/TheBoredTeam/boring.notch"
+            homepage "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
             livecheck do
               url :url
               strategy :github_latest
             end
-            auto_updates true
             depends_on macos: :sonoma
-            app "Boring Notch.app"
+            app "Sela.app"
 
-            postflight do
-              app_path = appdir/"Boring Notch.app"
-              next unless app_path.exist?
-              system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", app_path]
-            end
-
-            uninstall quit: "theboringteam.boringnotch"
+            uninstall quit: "io.github.fr0faive.sela"
 
             zap trash: [
-              "~/Library/Application Scripts/theboringteam.boringnotch/",
-              "~/Library/Containers/theboringteam.boringnotch/",
+              "~/Library/Application Scripts/io.github.fr0faive.sela/",
+              "~/Library/Containers/io.github.fr0faive.sela/",
             ]
           end
           CASK
           }
 
-          write_cask "boring-notch@rc" "Boring Notch RC" \
-            "Not so boring notch That Rocks (Release Candidate)" > boring-notch@rc.rb
+          write_cask "sela@rc" "Sela RC" \
+            "macOS notch utility (Release Candidate)" > sela@rc.rb
           if [[ "${IS_BETA}" == "false" ]]; then
-            write_cask "boring-notch" "Boring Notch" \
-              "Not so boring notch That Rocks" > boring-notch.rb
+            write_cask "sela" "Sela" \
+              "macOS notch utility" > sela.rb
           fi
 
       - name: Upload cask artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: homebrew-cask-${{ env.VERSION }}
-          path: boring-notch*.rb
+          path: sela*.rb
 
       - name: Create Homebrew tap app token
         id: tap_app_token
@@ -642,12 +638,12 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          repositories: homebrew-boring-notch
+          repositories: ${{ vars.HOMEBREW_TAP_NAME }}
           permission-contents: write
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: TheBoredTeam/homebrew-boring-notch
+          repository: ${{ github.repository_owner }}/${{ vars.HOMEBREW_TAP_NAME }}
           path: homebrew-tap
           persist-credentials: false
 
@@ -655,11 +651,11 @@ jobs:
         id: update_casks
         run: |
           set -euo pipefail
-          cp boring-notch@rc.rb homebrew-tap/Casks/boring-notch@rc.rb
-          COMMIT_MSG="Update boring-notch@rc to v${VERSION}"
+          cp sela@rc.rb homebrew-tap/Casks/sela@rc.rb
+          COMMIT_MSG="Update sela@rc to v${VERSION}"
           if [[ "${IS_BETA}" == "false" ]]; then
-            cp boring-notch.rb homebrew-tap/Casks/boring-notch.rb
-            COMMIT_MSG="Update boring-notch and boring-notch@rc to v${VERSION}"
+            cp sela.rb homebrew-tap/Casks/sela.rb
+            COMMIT_MSG="Update sela and sela@rc to v${VERSION}"
           fi
           cd homebrew-tap
           git config user.name "github-actions[bot]"
@@ -692,6 +688,7 @@ jobs:
       contents: read
     env:
       ALL_RESULTS: ${{ join(needs.*.result, ',') }}
+      HOMEBREW_RESULT: ${{ needs.upgrade-brew.result }}
       RELEASE_SUCCEEDED: ${{ !contains(join(needs.*.result, ','), 'failure') && !contains(join(needs.*.result, ','), 'cancelled') }}
       IS_BETA: ${{ needs.preparation.outputs.is_beta }}
       VERSION: ${{ needs.preparation.outputs.version }}
@@ -708,10 +705,12 @@ jobs:
           fi
           {
             if [[ "${RELEASE_SUCCEEDED}" == "true" ]]; then
-              echo "✅ Released Boring Notch v${VERSION} (${BUILD_TYPE} build ${BUILD_NUMBER})"
-              echo "🍺 Homebrew cask updated"
+              echo "✅ Released Sela v${VERSION} (${BUILD_TYPE} build ${BUILD_NUMBER})"
+              if [[ "$HOMEBREW_RESULT" == "success" ]]; then
+                echo "🍺 Homebrew cask updated"
+              fi
               echo "📱 Sparkle appcast updated"
             else
-              echo "❌ Release failed${VERSION:+ for Boring Notch v${VERSION}}"
+              echo "❌ Release failed${VERSION:+ for Sela v${VERSION}}"
             fi
           } >> "$GITHUB_STEP_SUMMARY"

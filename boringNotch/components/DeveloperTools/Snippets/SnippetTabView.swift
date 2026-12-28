@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 extension Notification.Name {
-    static let snippetsDidChange = Notification.Name("theboringteam.boringnotch.snippetsDidChange")
+    static let snippetsDidChange = Notification.Name("io.github.fr0faive.sela.snippetsDidChange")
 }
 
 extension Snippet {

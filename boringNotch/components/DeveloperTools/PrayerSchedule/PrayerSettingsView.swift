@@ -69,7 +69,7 @@ struct PrayerSettingsView: View {
                 .disabled(store.preferences.reminders.isEmpty)
                 Toggle("Pause music at prayer time", isOn: binding(\.pauseMusic))
                 if store.notificationPermission == .denied {
-                    Text("Allow Boring Notch notifications in System Settings to show macOS banners.")
+                    Text("Allow Sela notifications in System Settings to show macOS banners.")
                         .foregroundStyle(.secondary)
                 } else if store.notificationPermission == .notDetermined && !store.preferences.reminders.isEmpty {
                     Button("Allow macOS Notifications") { store.requestNotificationPermission() }

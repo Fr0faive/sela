@@ -16,12 +16,12 @@ permissions:
 
 env:
   PROJECT_NAME: boringNotch
-  APP_NAME: Boring Notch
+  APP_NAME: Sela
   NIGHTLY_BRANCH: dev
   TAG: nightly
-  ASSET_NAME: boringNotch-nightly.dmg
+  ASSET_NAME: Sela-nightly.dmg
   TITLE: Latest Nightly
-  APPCAST_FILE: appcast-dev.xml
+  APPCAST_FILE: sela-appcast-dev.xml
   CAUTION_WARNING: >-
     ⚠️ This is an automated build of the latest development source. It may be
     unstable, crash unexpectedly, or otherwise misbehave. Use at your own risk!
@@ -70,7 +70,7 @@ jobs:
           # beta releases are recorded in the main-branch appcast, which can
           # be newer than the source commit; read that one from live main so a
           # nightly cannot reuse a just-published beta build number.
-          APPCAST_SOURCES="updater/${APPCAST_FILE}@${SOURCE_SHA} updater/appcast.xml@main"
+          APPCAST_SOURCES="updater/${APPCAST_FILE}@${SOURCE_SHA} updater/sela-appcast.xml@main"
 
           # Build number: one above the highest version already published on
           # any channel, so Sparkle always sees a monotonic update. Stable and
@@ -163,13 +163,12 @@ jobs:
       - name: Download DMG artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ${{ env.PROJECT_NAME }}.dmg
+          name: ${{ env.APP_NAME }}.dmg
           path: Release
 
-      # The stable DMG keeps the legacy boringNotch.dmg asset name for
-      # compatibility; the nightly channel ships it under a fixed rolling name.
+      # Use a fixed asset name for the rolling nightly release.
       - name: Rename DMG to the rolling nightly name
-        run: mv "Release/${PROJECT_NAME}.dmg" "Release/${ASSET_NAME}"
+        run: mv "Release/${APP_NAME}.dmg" "Release/${ASSET_NAME}"
 
       - name: Attest the nightly DMG
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -185,7 +184,7 @@ jobs:
           cat > "Release/${ASSET_NAME%.dmg}.html" <<HTML
           <h2>Nightly ${BRANCH_NAME}</h2>
           <p>Commit: <code>${SOURCE_SHA}</code></p>
-          <p>Source: <a href="https://github.com/TheBoredTeam/boring.notch/commit/${SOURCE_SHA}">View commit</a></p>
+          <p>Source: <a href="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${SOURCE_SHA}">View commit</a></p>
           HTML
 
       - name: Fetch Sparkle generate_appcast
@@ -220,8 +219,8 @@ jobs:
           rm -f "$APPCAST_OUTPUT"
           printf '%s' "$SPARKLE_PRIVATE_KEY" | "$RUNNER_TEMP/generate_appcast" \
             --ed-key-file - \
-            --link "https://github.com/TheBoredTeam/boring.notch/commits/${BRANCH_NAME}" \
-            --download-url-prefix "https://github.com/TheBoredTeam/boring.notch/releases/download/${TAG}/" \
+            --link "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commits/${BRANCH_NAME}" \
+            --download-url-prefix "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}/" \
             --embed-release-notes \
             --channel "${BRANCH_NAME}" \
             -o "$APPCAST_OUTPUT" \
@@ -254,9 +253,9 @@ jobs:
           GH_TOKEN: ${{ steps.release_app_token.outputs.token }}
         run: |
           set -euo pipefail
-          NOTES="$(printf '%s\n%s' \
+          NOTES="$(printf '%s\n%s\n\n[Source for this build](%s/%s/archive/%s.tar.gz)\n' \
             "Automated nightly build for ${BRANCH_NAME}. Commit: ${SHORT_SHA}" \
-            "${CAUTION_WARNING}")"
+            "${CAUTION_WARNING}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$SOURCE_SHA")"
 
           # First run only: create the rolling release as a draft prerelease.
           # Later runs reuse it and just refresh title and notes; a published

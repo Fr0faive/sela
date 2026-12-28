@@ -2,7 +2,7 @@ import Foundation
 
 struct DockerService {
     static let shared = DockerService()
-    static let queue = DispatchQueue(label: "theboringteam.boringnotch.docker", qos: .utility)
+    static let queue = DispatchQueue(label: "io.github.fr0faive.sela.docker", qos: .utility)
 
     private struct Connection {
         let key: String

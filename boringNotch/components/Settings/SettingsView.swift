@@ -102,15 +102,7 @@ struct SettingsView: View {
                 case "Advanced":
                     Advanced()
                 case "About":
-                    if let controller = updaterController {
-                        About(updaterController: controller)
-                    } else {
-                        // Fallback with a default controller
-                        About(
-                            updaterController: SPUStandardUpdaterController(
-                                startingUpdater: false, updaterDelegate: nil,
-                                userDriverDelegate: nil))
-                    }
+                    About(updaterController: updaterController)
                 default:
                     GeneralSettings()
                 }
@@ -844,7 +836,7 @@ func lighterColor(from nsColor: NSColor, amount: CGFloat = 0.14) -> Color {
 
 struct About: View {
     @State private var showBuildNumber: Bool = false
-    let updaterController: SPUStandardUpdaterController
+    let updaterController: SPUStandardUpdaterController?
     @Environment(\.openWindow) var openWindow
     var body: some View {
         VStack {
@@ -875,19 +867,21 @@ struct About: View {
                     Text("Version info")
                 }
 
-                UpdaterSettingsView(updater: updaterController.updater)
+                if let updaterController {
+                    UpdaterSettingsView(updater: updaterController.updater)
+                }
 
                 Section("License & Attribution") {
-                    Text("Based on Boring Notch by TheBoredTeam and contributors. This modified fork is provided without warranty under the GNU GPL version 3. You may redistribute it under the terms of that license.")
+                    Text("Sela is based on Boring Notch by TheBoredTeam and contributors. It is provided without warranty under the GNU GPL version 3. You may redistribute it under the terms of that license.")
                         .foregroundStyle(.secondary)
-                    Link("Fork source", destination: URL(string: "https://github.com/Fr0faive/boring.notch")!)
+                    Link("Upstream source", destination: URL(string: "https://github.com/TheBoredTeam/boring.notch")!)
                     Link("GNU General Public License v3", destination: URL(string: "https://www.gnu.org/licenses/gpl-3.0.html")!)
                 }
 
                 HStack(spacing: 30) {
                     Spacer(minLength: 0)
                     Button {
-                        if let url = URL(string: "https://github.com/TheBoredTeam/boring.notch") {
+                        if let url = URL(string: "https://github.com/Fr0faive/boring.notch") {
                             NSWorkspace.shared.open(url)
                         }
                     } label: {
@@ -920,7 +914,9 @@ struct About: View {
             //                openWindow(id: "onboarding")
             //            }
             //            .controlSize(.extraLarge)
-            CheckForUpdatesView(updater: updaterController.updater)
+            if let updaterController {
+                CheckForUpdatesView(updater: updaterController.updater)
+            }
         }
         .navigationTitle("About")
     }

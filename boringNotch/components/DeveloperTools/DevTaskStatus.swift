@@ -32,7 +32,7 @@ struct DevTaskStatus: Equatable {
     init?(url: URL) {
         guard url.absoluteString.utf8.count <= 1024,
               let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              parts.scheme?.lowercased() == "boringnotch",
+              parts.scheme?.lowercased() == "sela",
               parts.percentEncodedHost?.lowercased() == "status",
               parts.user == nil, parts.password == nil, parts.fragment == nil,
               parts.rangeOfHost?.upperBound == parts.rangeOfPath?.lowerBound,

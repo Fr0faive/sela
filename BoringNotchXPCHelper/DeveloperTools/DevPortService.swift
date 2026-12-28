@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 enum DevPortService {
-    static let queue = DispatchQueue(label: "theboringteam.boringnotch.dev-ports", qos: .utility)
+    static let queue = DispatchQueue(label: "io.github.fr0faive.sela.dev-ports", qos: .utility)
 
     static func listeners(clientPID: pid_t) throws -> [DevListener] {
         let count = proc_listallpids(nil, 0)
@@ -126,7 +126,7 @@ enum DevPortService {
 
     private static func staleListener() -> NSError {
         NSError(
-            domain: "theboringteam.boringnotch.dev-ports", code: 1,
+            domain: "io.github.fr0faive.sela.dev-ports", code: 1,
             userInfo: [NSLocalizedDescriptionKey: "The listener has changed or is no longer running."]
         )
     }
