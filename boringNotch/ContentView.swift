@@ -50,8 +50,22 @@ struct ContentView: View {
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
 
+    private var showsPrayerNotchActivity: Bool {
+        prayer.preferences.showsNotchActivity(isMusicPlaying: musicManager.isPlaying)
+    }
+
+    private var expandedPrayerAlert: PrayerOccurrence? {
+        guard showsPrayerNotchActivity, !coordinator.helloAnimationRunning,
+              vm.notchState == .open || !vm.hideOnClosed else { return nil }
+        return prayer.alert
+    }
+
+    private var isExpanded: Bool {
+        vm.notchState == .open || expandedPrayerAlert != nil
+    }
+
     private var topCornerRadius: CGFloat {
-       ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
+       (isExpanded && Defaults[.cornerRadiusScaling])
                 ? cornerRadiusInsets.opened.top
                 : cornerRadiusInsets.closed.top
     }
@@ -59,7 +73,7 @@ struct ContentView: View {
     private var currentNotchShape: NotchShape {
         NotchShape(
             topCornerRadius: topCornerRadius,
-            bottomCornerRadius: ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
+            bottomCornerRadius: (isExpanded && Defaults[.cornerRadiusScaling])
                 ? cornerRadiusInsets.opened.bottom
                 : cornerRadiusInsets.closed.bottom
         )
@@ -67,13 +81,14 @@ struct ContentView: View {
 
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
+        let countdownWidth = vm.closedNotchSize.width + 2 * NotchLabelValueRow.sideWidth
 
         if coordinator.expandingView.type == .battery && coordinator.expandingView.show
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
             chinWidth = 640
-        } else if closedPrayerAlert != nil || closedPrayerCountdown != nil {
-            chinWidth += 2 * PrayerNotchView.sideWidth
+        } else if closedPrayerCountdown != nil {
+            chinWidth = countdownWidth
         } else if showsClosedMedia {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         } else if visibleDevStatusPeek != nil {
@@ -85,7 +100,7 @@ struct ContentView: View {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         }
 
-        return chinWidth
+        return closedFocusSession == nil ? chinWidth : max(chinWidth, countdownWidth)
     }
 
     private var visibleDevStatusPeek: DevTaskStatus? {
@@ -116,13 +131,8 @@ struct ContentView: View {
     }
 
     private var canShowClosedPrayer: Bool {
-        prayer.preferences.enabled && vm.notchState == .closed && !vm.hideOnClosed
+        showsPrayerNotchActivity && vm.notchState == .closed && !vm.hideOnClosed
             && !coordinator.helloAnimationRunning && vm.effectiveClosedNotchHeight >= 18
-    }
-
-    private var closedPrayerAlert: PrayerOccurrence? {
-        guard canShowClosedPrayer else { return nil }
-        return prayer.alert
     }
 
     private var idlePrayerCountdown: PrayerOccurrence? {
@@ -132,7 +142,7 @@ struct ContentView: View {
     }
 
     private var rotatesPrayerWithMedia: Bool {
-        showsClosedMedia && musicManager.isPlaying && closedPrayerAlert == nil && idlePrayerCountdown != nil
+        showsClosedMedia && musicManager.isPlaying && expandedPrayerAlert == nil && idlePrayerCountdown != nil
     }
 
     private var closedPrayerCountdown: PrayerOccurrence? {
@@ -141,8 +151,7 @@ struct ContentView: View {
     }
 
     private var notchGlow: Color? {
-        if prayer.preferences.enabled, prayer.alert != nil,
-           vm.notchState == .open || canShowClosedPrayer {
+        if expandedPrayerAlert != nil {
             return .mint
         }
         return agentGlow
@@ -158,16 +167,16 @@ struct ContentView: View {
         
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
-                let mainLayout = NotchLayout()
+                let mainLayout = notchContent
                     .frame(alignment: .top)
                     .padding(
                         .horizontal,
-                        vm.notchState == .open
+                        isExpanded
                         ? Defaults[.cornerRadiusScaling]
                         ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
                         : cornerRadiusInsets.closed.bottom
                     )
-                    .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
+                    .padding([.horizontal, .bottom], isExpanded ? 12 : 0)
                     .background(.black)
                     .clipShape(currentNotchShape)
                     .overlay {
@@ -184,7 +193,7 @@ struct ContentView: View {
                             .padding(.horizontal, topCornerRadius)
                     }
                     .shadow(
-                        color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
+                        color: ((isExpanded || isHovering) && Defaults[.enableShadow])
                             ? .black.opacity(0.7) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
                     )
                     .padding(
@@ -200,6 +209,7 @@ struct ContentView: View {
                         
                         return view
                             .animation(vm.notchState == .open ? openAnimation : closeAnimation, value: vm.notchState)
+                            .animation(animationSpring, value: expandedPrayerAlert != nil)
                             .animation(.smooth, value: gestureProgress)
                     }
                     .contentShape(Rectangle())
@@ -207,7 +217,7 @@ struct ContentView: View {
                         handleHover(hovering)
                     }
                     .onTapGesture {
-                        doOpen()
+                        if expandedPrayerAlert == nil { doOpen() }
                     }
                     .conditionalModifier(Defaults[.enableGestures]) { view in
                         view
@@ -270,7 +280,7 @@ struct ContentView: View {
                         //                    }
                         //                    .keyboardShortcut("E", modifiers: .command)
                     }
-                if vm.chinHeight > 0 {
+                if !isExpanded && vm.chinHeight > 0 {
                     Rectangle()
                         .fill(Color.black.opacity(0.01))
                         .frame(width: computedChinWidth, height: vm.chinHeight)
@@ -284,7 +294,7 @@ struct ContentView: View {
             guard rotatesPrayerWithMedia else { return }
             do {
                 while !Task.isCancelled {
-                    try await Task.sleep(for: .seconds(12))
+                    try await Task.sleep(for: .seconds(30))
                     guard !Task.isCancelled else { return }
                     withAnimation(.easeInOut(duration: 0.2)) { prayerRotationVisible = true }
                     try await Task.sleep(for: .seconds(3))
@@ -336,10 +346,31 @@ struct ContentView: View {
         }
     }
 
+    private var notchContent: some View {
+        let alert = expandedPrayerAlert
+        return ZStack(alignment: .top) {
+            NotchLayout()
+                .opacity(alert == nil ? 1 : 0)
+                .allowsHitTesting(alert == nil)
+                .accessibilityHidden(alert != nil)
+
+            if let alert, let location = prayer.preferences.location {
+                PrayerArrivalView(occurrence: alert, location: location, onDismiss: prayer.dismissAlert)
+                    .frame(
+                        minWidth: max(320, vm.closedNotchSize.width),
+                        maxWidth: vm.notchState == .open ? .infinity : nil,
+                        minHeight: 82,
+                        maxHeight: vm.notchState == .open ? .infinity : nil
+                    )
+                    .padding(.top, max(24, vm.effectiveClosedNotchHeight))
+            }
+        }
+    }
+
     @ViewBuilder
     func NotchLayout() -> some View {
         VStack(alignment: .leading) {
-            VStack(alignment: .leading) {
+            VStack(alignment: closedFocusSession == nil ? .leading : .center) {
                 if coordinator.helloAnimationRunning {
                     Spacer()
                     HelloAnimation(onFinish: {
@@ -381,11 +412,8 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
-                      } else if let alert = closedPrayerAlert {
-                          PrayerNotchView(occurrence: alert, notchWidth: vm.closedNotchSize.width, isAlert: true)
-                              .frame(height: vm.effectiveClosedNotchHeight)
                       } else if let next = closedPrayerCountdown {
-                          PrayerNotchView(occurrence: next, notchWidth: vm.closedNotchSize.width, isAlert: false)
+                          PrayerNotchView(occurrence: next, notchWidth: vm.closedNotchSize.width)
                               .frame(height: vm.effectiveClosedNotchHeight)
                               .transition(.opacity)
                       } else if showsClosedMedia {
@@ -405,8 +433,7 @@ struct ContentView: View {
                        }
 
                       if let session = closedFocusSession {
-                          FocusTimerCountdown(session: session)
-                              .frame(width: max(0, computedChinWidth - 20))
+                          FocusTimerNotchView(session: session, notchWidth: vm.closedNotchSize.width)
                               .padding(.bottom, 6)
                       }
 
@@ -638,6 +665,7 @@ struct ContentView: View {
             }
             
             guard vm.notchState == .closed,
+                  expandedPrayerAlert == nil,
                   !coordinator.sneakPeek.show,
                   Defaults[.openNotchOnHover] else { return }
             
@@ -647,6 +675,7 @@ struct ContentView: View {
                 
                 await MainActor.run {
                     guard self.vm.notchState == .closed,
+                          self.expandedPrayerAlert == nil,
                           self.isHovering,
                           !self.coordinator.sneakPeek.show else { return }
                     
@@ -674,6 +703,7 @@ struct ContentView: View {
     // MARK: - Gesture Handling
 
     private func handleDownGesture(translation: CGFloat, phase: NSEvent.Phase) {
+        guard expandedPrayerAlert == nil else { return }
         guard vm.notchState == .closed else { return }
 
         if phase == .ended {
@@ -697,6 +727,7 @@ struct ContentView: View {
     }
 
     private func handleUpGesture(translation: CGFloat, phase: NSEvent.Phase) {
+        guard expandedPrayerAlert == nil else { return }
         guard vm.notchState == .open && !vm.isHoveringCalendar else { return }
 
         withAnimation(animationSpring) {

@@ -8,6 +8,9 @@ extension Defaults.Keys {
 }
 
 extension FocusTimer {
+    static let focusMinuteRange = 1...120
+    static let restMinuteRange = 1...60
+
     static let shared = FocusTimer(
         isEnabled: { Defaults[.focusTimerEnabled] },
         pauseMusic: {
@@ -19,8 +22,9 @@ extension FocusTimer {
     )
 
     func startFromSettings() {
-        start(focus: .seconds(60 * min(max(Defaults[.focusMinutes], 1), 120)),
-              rest: .seconds(60 * min(max(Defaults[.restMinutes], 1), 60)))
+        let focus = min(max(Defaults[.focusMinutes], Self.focusMinuteRange.lowerBound), Self.focusMinuteRange.upperBound)
+        let rest = min(max(Defaults[.restMinutes], Self.restMinuteRange.lowerBound), Self.restMinuteRange.upperBound)
+        start(focus: .seconds(60 * focus), rest: .seconds(60 * rest))
     }
 }
 
@@ -32,9 +36,9 @@ struct FocusTimerSettings: View {
     var body: some View {
         Section {
             Toggle("Focus timer", isOn: $enabled)
-            Stepper("Focus: \(focusMinutes) min", value: $focusMinutes, in: 1...120)
+            Stepper("Focus: \(focusMinutes) min", value: $focusMinutes, in: FocusTimer.focusMinuteRange)
                 .disabled(!enabled)
-            Stepper("Break: \(restMinutes) min", value: $restMinutes, in: 1...60)
+            Stepper("Break: \(restMinutes) min", value: $restMinutes, in: FocusTimer.restMinuteRange)
                 .disabled(!enabled)
         } footer: {
             Text("Music pauses when the break starts. Resume playback from your player when you’re ready.")

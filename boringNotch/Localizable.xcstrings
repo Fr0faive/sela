@@ -701,9 +701,6 @@
         }
       }
     },
-    "%@ prayer time" : {
-
-    },
     "%d%%" : {
       "localizations" : {
         "ar" : {
@@ -4946,6 +4943,9 @@
         }
       }
     },
+    "Choose Audio File…" : {
+
+    },
     "Choose between your system accent color or customize it with your own selection." : {
       "localizations" : {
         "ar" : {
@@ -7511,6 +7511,9 @@
           }
         }
       }
+    },
+    "Dismiss prayer reminder" : {
+
     },
     "Done" : {
 
@@ -10336,6 +10339,9 @@
         }
       }
     },
+    "Glass (Default)" : {
+
+    },
     "GNU General Public License v3" : {
 
     },
@@ -12039,6 +12045,9 @@
           }
         }
       }
+    },
+    "It’s time for %@ prayer." : {
+
     },
     "Keep passwords and tokens in a password manager." : {
 
@@ -15692,9 +15701,6 @@
         }
       }
     },
-    "Now" : {
-
-    },
     "Open Calendar Settings" : {
       "localizations" : {
         "ar" : {
@@ -16404,6 +16410,9 @@
     "PID %d" : {
 
     },
+    "Play prayer reminder sound" : {
+
+    },
     "Plugged In" : {
       "localizations" : {
         "ar" : {
@@ -16609,6 +16618,9 @@
           }
         }
       }
+    },
+    "Preview" : {
+
     },
     "Progress bar style" : {
       "localizations" : {
@@ -17421,6 +17433,9 @@
           }
         }
       }
+    },
+    "Reminder Sound" : {
+
     },
     "Reminders" : {
       "localizations" : {
@@ -20260,6 +20275,9 @@
         }
       }
     },
+    "Show prayer reminders and countdown in the notch during music" : {
+
+    },
     "Show settings icon in notch" : {
       "localizations" : {
         "ar" : {
@@ -20894,6 +20912,9 @@
 
     },
     "Some folders could not be read." : {
+
+    },
+    "Sound" : {
 
     },
     "Speed" : {
@@ -21541,6 +21562,9 @@
     "Test" : {
 
     },
+    "The custom reminder sound couldn’t be removed." : {
+
+    },
     "The list of regencies and cities is unavailable." : {
 
     },
@@ -21556,7 +21580,13 @@
     "The time zone for this location is unavailable." : {
 
     },
+    "This audio file couldn’t be used. Choose another file." : {
+
+    },
     "This cache changed since the scan. Scan again before moving it to Trash." : {
+
+    },
+    "This reminder sound couldn’t be played." : {
 
     },
     "Time to Full Charge: %lld min" : {
@@ -22576,6 +22606,9 @@
       }
     },
     "Upstream source" : {
+
+    },
+    "Use Default Sound" : {
 
     },
     "Use music visualizer spectrogram" : {

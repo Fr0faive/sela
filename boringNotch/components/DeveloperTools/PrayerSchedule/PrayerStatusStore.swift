@@ -22,6 +22,7 @@ final class PrayerStatusStore: ObservableObject {
     private let preferencesKey = "prayerSchedule.preferences"
     private let ledgerKey = "prayerSchedule.reminders"
     private let presenter = PrayerNotificationPresenter()
+    private let reminderAudio = PrayerReminderAudio()
     private var ledger: PrayerReminderLedger
     private var subscriptions: Set<AnyCancellable> = []
     private var days: [String: PrayerDay] = [:]
@@ -49,7 +50,7 @@ final class PrayerStatusStore: ObservableObject {
             Task { @MainActor in
                 self?.sleeping = true
                 self?.alarmTask?.cancel()
-                self?.clearAlert()
+                self?.dismissAlert()
             }
         }.store(in: &subscriptions)
         center.publisher(for: NSWorkspace.didWakeNotification).sink { [weak self] _ in
@@ -81,18 +82,21 @@ final class PrayerStatusStore: ObservableObject {
         guard updated != preferences else { return }
         let locationChanged = updated.location != preferences.location
         let enabledChanged = updated.enabled != preferences.enabled
+        if !updated.playsReminderSound && preferences.playsReminderSound {
+            reminderAudio.stop()
+        }
         preferences = updated
         if let encoded = try? JSONEncoder().encode(updated) {
             UserDefaults.standard.set(encoded, forKey: preferencesKey)
         }
         if locationChanged || enabledChanged {
-            clearAlert()
+            dismissAlert()
             if !updated.enabled, BoringViewCoordinator.shared.currentView == .prayer {
                 BoringViewCoordinator.shared.currentView = .home
             }
             synchronize()
         } else {
-            if let alert, !updated.reminders.contains(alert.time) { clearAlert() }
+            if let alert, !updated.reminders.contains(alert.time) { dismissAlert() }
             reconcile()
         }
     }
@@ -102,6 +106,27 @@ final class PrayerStatusStore: ObservableObject {
             _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
             await updateNotificationPermission()
         }
+    }
+
+    func importReminderSound(from source: URL) throws {
+        try reminderAudio.installCustomSound(from: source)
+        update { $0.customReminderSoundName = source.lastPathComponent }
+    }
+
+    func resetReminderSound() throws {
+        try reminderAudio.removeCustomSound()
+        update { $0.customReminderSoundName = nil }
+    }
+
+    func playSelectedReminderSound() -> Bool {
+        if preferences.customReminderSoundName != nil {
+            return reminderAudio.playCustomSound()
+        }
+        return reminderAudio.playGlass()
+    }
+
+    func stopReminderSound() {
+        reminderAudio.stop()
     }
 
     func synchronize(force: Bool = false) {
@@ -215,6 +240,9 @@ final class PrayerStatusStore: ObservableObject {
             }
             if event.showsAlert {
                 alert = event.occurrence
+                if preferences.playsReminderSound, !playSelectedReminderSound(), preferences.customReminderSoundName != nil {
+                    _ = reminderAudio.playGlass()
+                }
                 alertTask?.cancel()
                 alertTask = Task { [weak self] in
                     do {
@@ -235,10 +263,14 @@ final class PrayerStatusStore: ObservableObject {
             let content = UNMutableNotificationContent()
             let name = event.occurrence.time.title
             content.title = event.phase == .onTime
-                ? String(localized: "\(name) prayer time")
+                ? String(localized: "It’s time for \(name) prayer.")
                 : String(localized: "Upcoming prayer: \(name)")
             content.body = "\(location.city) · \(event.occurrence.localTime) \(location.zone?.rawValue ?? "")"
-            content.sound = .default
+            if event.phase == .advance, preferences.playsReminderSound {
+                if preferences.customReminderSoundName == nil || !reminderAudio.playCustomSound() {
+                    content.sound = .default
+                }
+            }
             let request = UNNotificationRequest(identifier: "prayer." + event.id, content: content, trigger: nil)
             do {
                 try await UNUserNotificationCenter.current().add(request)
@@ -248,9 +280,10 @@ final class PrayerStatusStore: ObservableObject {
         }
     }
 
-    private func clearAlert() {
+    func dismissAlert() {
         alertTask?.cancel()
         alert = nil
+        stopReminderSound()
     }
 
     private func updateNotificationPermission() async {

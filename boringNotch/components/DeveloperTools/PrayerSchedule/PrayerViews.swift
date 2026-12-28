@@ -93,37 +93,54 @@ struct PrayerCountdown: View {
     }
 }
 
-struct PrayerNotchView: View {
-    static let sideWidth: CGFloat = 76
-
+struct PrayerArrivalView: View {
     let occurrence: PrayerOccurrence
-    let notchWidth: CGFloat
-    let isAlert: Bool
+    let location: PrayerLocation
+    let onDismiss: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            Text(verbatim: occurrence.time.title)
-                .frame(width: Self.sideWidth)
-
-            Color.clear.frame(width: notchWidth)
+        HStack(spacing: 14) {
+            Image(systemName: "moon.stars")
+                .font(.title2)
+                .foregroundStyle(.mint)
                 .accessibilityHidden(true)
-
-            Group {
-                if isAlert {
-                    Text("Now")
-                } else {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        Text(verbatim: occurrence.countdown(at: context.date))
-                            .monospacedDigit()
-                    }
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("It’s time for \(occurrence.time.title) prayer.")
+                    .font(.headline)
+                Text(verbatim: "\(location.city) · \(occurrence.localTime) \(location.zone?.rawValue ?? "")")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
-            .frame(width: Self.sideWidth)
+            .accessibilityElement(children: .combine)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button(action: onDismiss) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .padding(6)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Dismiss prayer reminder")
+            .help("Dismiss prayer reminder")
         }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(isAlert ? Color.mint : Color.white)
-        .lineLimit(1)
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 16)
+    }
+}
+
+struct PrayerNotchView: View {
+    let occurrence: PrayerOccurrence
+    let notchWidth: CGFloat
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            NotchLabelValueRow(
+                notchWidth: notchWidth,
+                label: Text(verbatim: occurrence.time.title),
+                value: Text(verbatim: occurrence.countdown(at: context.date))
+            )
+        }
     }
 }
 
