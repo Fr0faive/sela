@@ -1,7 +1,9 @@
+import Defaults
 import SwiftUI
 
 struct DevTabView: View {
     @Environment(\.openURL) private var openURL
+    @Default(.quickSnippetsEnabled) private var quickSnippetsEnabled
     @State private var listeners: [DevListener] = []
     @State private var pendingTermination: DevListener?
     @State private var terminating = false
@@ -13,9 +15,21 @@ struct DevTabView: View {
         VStack(alignment: .leading, spacing: 6) {
             DevStatusRows()
 
-            Text("TCP Listeners")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+            HStack {
+                Text("TCP Listeners")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if quickSnippetsEnabled {
+                    Button {
+                        SnippetPanel.shared.show()
+                    } label: {
+                        Label("Snippets", systemImage: "text.document")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Open Quick Snippets")
+                }
+            }
 
             if let listener = pendingTermination {
                 confirmation(for: listener)
