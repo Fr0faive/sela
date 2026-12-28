@@ -11,6 +11,12 @@ import IOKit
 import CoreGraphics
 
 class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
+    let devClientPID: pid_t?
+
+    init(devClientPID: pid_t?) {
+        self.devClientPID = devClientPID
+        super.init()
+    }
     
     @objc func isAccessibilityAuthorized(with reply: @escaping (Bool) -> Void) {
         reply(AXIsProcessTrusted())

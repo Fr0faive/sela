@@ -11,15 +11,24 @@ struct TabButton: View {
     let label: String
     let icon: String
     let selected: Bool
+    var showsLabel = false
     let onClick: () -> Void
     
     var body: some View {
         Button(action: onClick) {
-            Image(systemName: icon)
-                .padding(.horizontal, 15)
-                .contentShape(Capsule())
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                if showsLabel {
+                    Text(label)
+                }
+            }
+            .padding(.horizontal, showsLabel ? 12 : 15)
+            .contentShape(Capsule())
         }
         .buttonStyle(PlainButtonStyle())
+        .help(label)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
