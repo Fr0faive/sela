@@ -17,7 +17,13 @@ class ServiceDelegate: NSObject, NSXPCListenerDelegate {
         newConnection.exportedInterface = NSXPCInterface(with: (any BoringNotchXPCHelperProtocol).self)
         
         // Next, set the object that the connection exports. All messages sent on the connection to this service will be sent to the exported object to handle. The connection retains the exported object.
-        let exportedObject = BoringNotchXPCHelper()
+        let requirement = DevPortXPC.hostRequirement
+        if let requirement {
+            newConnection.setCodeSigningRequirement(requirement)
+        }
+        let exportedObject = BoringNotchXPCHelper(
+            devClientPID: requirement == nil ? nil : newConnection.processIdentifier
+        )
         newConnection.exportedObject = exportedObject
         
         // Resuming the connection allows the system to deliver more incoming messages.

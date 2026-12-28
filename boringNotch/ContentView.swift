@@ -23,9 +23,13 @@ struct ContentView: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
+    @ObservedObject private var devStatus = DevStatusStore.shared
+    @ObservedObject private var focusTimer = FocusTimer.shared
+    @ObservedObject private var prayer = PrayerStatusStore.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
+    @State private var prayerRotationVisible = false
 
     @State private var gestureProgress: CGFloat = .zero
 
@@ -36,6 +40,9 @@ struct ContentView: View {
     @Default(.useMusicVisualizer) var useMusicVisualizer
 
     @Default(.showNotHumanFace) var showNotHumanFace
+    @Default(.agentNotificationsEnabled) private var agentNotificationsEnabled
+    @Default(.focusTimerEnabled) private var focusTimerEnabled
+    @Default(.devTabEnabled) private var devTabEnabled
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
     private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
@@ -65,11 +72,12 @@ struct ContentView: View {
             && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
         {
             chinWidth = 640
-        } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
-            && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
-            && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
-        {
+        } else if closedPrayerAlert != nil || closedPrayerCountdown != nil {
+            chinWidth += 2 * PrayerNotchView.sideWidth
+        } else if showsClosedMedia {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
+        } else if visibleDevStatusPeek != nil {
+            chinWidth += 2 * DevStatusPeek.sideWidth
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
             && !vm.hideOnClosed
@@ -78,6 +86,66 @@ struct ContentView: View {
         }
 
         return chinWidth
+    }
+
+    private var visibleDevStatusPeek: DevTaskStatus? {
+        guard vm.notchState == .closed, !vm.hideOnClosed, vm.effectiveClosedNotchHeight >= 18,
+              !coordinator.sneakPeek.show, !coordinator.expandingView.show,
+              !coordinator.helloAnimationRunning else { return nil }
+        guard let peek = devStatus.peek, peek.kind != .agent || agentNotificationsEnabled else { return nil }
+        return peek
+    }
+
+    private var agentGlow: Color? {
+        guard agentNotificationsEnabled, let status = devStatus.peek, status.kind == .agent,
+              vm.notchState == .open || !vm.hideOnClosed && vm.effectiveClosedNotchHeight >= 18 else { return nil }
+        return status.state.color
+    }
+
+    private var closedFocusSession: FocusTimer.Session? {
+        guard focusTimerEnabled, vm.notchState == .closed, !vm.hideOnClosed,
+              vm.effectiveClosedNotchHeight > 0, !coordinator.helloAnimationRunning,
+              !coordinator.sneakPeek.show, !coordinator.expandingView.show else { return nil }
+        return focusTimer.session
+    }
+
+    private var showsClosedMedia: Bool {
+        vm.notchState == .closed && !vm.hideOnClosed && coordinator.musicLiveActivityEnabled
+            && (!coordinator.expandingView.show || coordinator.expandingView.type == .music)
+            && (musicManager.isPlaying || !musicManager.isPlayerIdle)
+    }
+
+    private var canShowClosedPrayer: Bool {
+        prayer.preferences.enabled && vm.notchState == .closed && !vm.hideOnClosed
+            && !coordinator.helloAnimationRunning && vm.effectiveClosedNotchHeight >= 18
+    }
+
+    private var closedPrayerAlert: PrayerOccurrence? {
+        guard canShowClosedPrayer else { return nil }
+        return prayer.alert
+    }
+
+    private var idlePrayerCountdown: PrayerOccurrence? {
+        guard canShowClosedPrayer, !coordinator.sneakPeek.show, !coordinator.expandingView.show,
+              visibleDevStatusPeek == nil else { return nil }
+        return prayer.next
+    }
+
+    private var rotatesPrayerWithMedia: Bool {
+        showsClosedMedia && musicManager.isPlaying && closedPrayerAlert == nil && idlePrayerCountdown != nil
+    }
+
+    private var closedPrayerCountdown: PrayerOccurrence? {
+        guard !showsClosedMedia || !musicManager.isPlaying || (rotatesPrayerWithMedia && prayerRotationVisible) else { return nil }
+        return idlePrayerCountdown
+    }
+
+    private var notchGlow: Color? {
+        if prayer.preferences.enabled, prayer.alert != nil,
+           vm.notchState == .open || canShowClosedPrayer {
+            return .mint
+        }
+        return agentGlow
     }
 
     var body: some View {
@@ -102,6 +170,13 @@ struct ContentView: View {
                     .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
                     .background(.black)
                     .clipShape(currentNotchShape)
+                    .overlay {
+                        if let notchGlow {
+                            currentNotchShape.stroke(notchGlow, lineWidth: 2)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
                     .overlay(alignment: .top) {
                         Rectangle()
                             .fill(.black)
@@ -204,6 +279,25 @@ struct ContentView: View {
         }
         .padding(.bottom, 8)
         .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
+        .task(id: rotatesPrayerWithMedia) {
+            prayerRotationVisible = false
+            guard rotatesPrayerWithMedia else { return }
+            do {
+                while !Task.isCancelled {
+                    try await Task.sleep(for: .seconds(12))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeInOut(duration: 0.2)) { prayerRotationVisible = true }
+                    try await Task.sleep(for: .seconds(3))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeInOut(duration: 0.2)) { prayerRotationVisible = false }
+                }
+            } catch {}
+        }
+        .onChange(of: devTabEnabled, initial: true) { _, enabled in
+            if !enabled, coordinator.currentView == .dev {
+                coordinator.currentView = .home
+            }
+        }
         .compositingGroup()
         .scaleEffect(
             x: gestureScale,
@@ -287,9 +381,19 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
-                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
+                      } else if let alert = closedPrayerAlert {
+                          PrayerNotchView(occurrence: alert, notchWidth: vm.closedNotchSize.width, isAlert: true)
+                              .frame(height: vm.effectiveClosedNotchHeight)
+                      } else if let next = closedPrayerCountdown {
+                          PrayerNotchView(occurrence: next, notchWidth: vm.closedNotchSize.width, isAlert: false)
+                              .frame(height: vm.effectiveClosedNotchHeight)
+                              .transition(.opacity)
+                      } else if showsClosedMedia {
                           MusicLiveActivity()
                               .frame(alignment: .center)
+                      } else if let status = visibleDevStatusPeek {
+                          DevStatusPeek(status: status, notchWidth: vm.closedNotchSize.width)
+                              .frame(height: vm.effectiveClosedNotchHeight)
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
@@ -299,6 +403,12 @@ struct ContentView: View {
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                        }
+
+                      if let session = closedFocusSession {
+                          FocusTimerCountdown(session: session)
+                              .frame(width: max(0, computedChinWidth - 20))
+                              .padding(.bottom, 6)
+                      }
 
                       if coordinator.sneakPeek.show {
                           if (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && !Defaults[.inlineHUD] && vm.notchState == .closed {
@@ -349,6 +459,10 @@ struct ContentView: View {
                         NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
                         ShelfView()
+                    case .dev:
+                        DevTabView()
+                    case .prayer:
+                        PrayerScheduleView()
                     }
                 }
                 .transition(

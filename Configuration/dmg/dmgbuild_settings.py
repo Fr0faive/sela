@@ -5,11 +5,13 @@ import os
 #  - DMG_APP_PATH: path to the .app bundle to put in the DMG
 #  - DMG_VOLUME_NAME: volume name to display when the DMG is mounted
 #  - DMG_BACKGROUND: absolute path to the background image to use
+#  - DMG_LICENSES_PATH: path to the folder containing distribution notices
 
 APP_PATH = os.environ.get('DMG_APP_PATH')
-VOLUME_NAME = os.environ.get('DMG_VOLUME_NAME', 'Boring Notch')
+VOLUME_NAME = os.environ.get('DMG_VOLUME_NAME', 'Sela')
 BACKGROUND = os.environ.get('DMG_BACKGROUND', '')
 BADGE_ICON = os.environ.get('DMG_BADGE_ICON', '')
+LICENSES = os.environ.get('DMG_LICENSES_PATH')
 
 # If DMG_BACKGROUND not provided, default to the hiDPI TIFF in .background.
 if not BACKGROUND:
@@ -22,6 +24,8 @@ compression_level = 9
 
 # Files and symlinks to include in the DMG
 files = [APP_PATH] if APP_PATH else []
+if LICENSES:
+    files.append(LICENSES)
 symlinks = {'Applications': '/Applications'}
 
 # Background image path (dmgbuild will copy this file into the DMG's .background)
@@ -35,11 +39,13 @@ window_rect = ((0, 0), (660, 400))
 icon_size = 128
 
 # Icon locations: map filename (or bundle name) -> (x, y) in window coords
-app_basename = os.path.basename(APP_PATH) if APP_PATH else 'Boring Notch.app'
+app_basename = os.path.basename(APP_PATH) if APP_PATH else 'Sela.app'
 icon_locations = {
     app_basename: (150, 180),
     'Applications': (510, 180),
 }
+if LICENSES:
+    icon_locations[os.path.basename(LICENSES)] = (330, 310)
 
 # Misc Finder options
 show_statusbar = False

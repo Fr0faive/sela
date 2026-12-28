@@ -20,12 +20,16 @@ import Foundation
     func isScreenBrightnessAvailable(with reply: @escaping (Bool) -> Void)
     func currentScreenBrightness(with reply: @escaping (NSNumber?) -> Void)
     func setScreenBrightness(_ value: Float, with reply: @escaping (Bool) -> Void)
+    func devListeners(with reply: @escaping (Data?, NSError?) -> Void)
+    func terminateDevListener(_ data: Data, with reply: @escaping (NSError?) -> Void)
+    func dockerSnapshot(with reply: @escaping (Data?, NSError?) -> Void)
+    func performDockerAction(_ data: Data, with reply: @escaping (NSError?) -> Void)
 }
 
 /*
  To use the service from an application or other process, use NSXPCConnection to establish a connection to the service by doing something like this:
 
-     connectionToService = NSXPCConnection(serviceName: "theboringteam.boringnotch.BoringNotchXPCHelper")
+     connectionToService = NSXPCConnection(serviceName: "io.github.fr0faive.sela.helper")
      connectionToService.remoteObjectInterface = NSXPCInterface(with: (any BoringNotchXPCHelperProtocol).self)
      connectionToService.resume()
 

@@ -701,6 +701,9 @@
         }
       }
     },
+    "%@ prayer time" : {
+
+    },
     "%d%%" : {
       "localizations" : {
         "ar" : {
@@ -1300,6 +1303,9 @@
           }
         }
       }
+    },
+    "A smaller copy could not be created." : {
+
     },
     "About" : {
       "localizations" : {
@@ -2202,6 +2208,12 @@
         }
       }
     },
+    "AI Agent" : {
+
+    },
+    "AI agent notifications" : {
+
+    },
     "All-day" : {
       "localizations" : {
         "ar" : {
@@ -2401,6 +2413,12 @@
           }
         }
       }
+    },
+    "Allow macOS Notifications" : {
+
+    },
+    "Allow Sela notifications in System Settings to show macOS banners." : {
+
     },
     "Always show full event titles" : {
       "localizations" : {
@@ -3202,6 +3220,9 @@
         }
       }
     },
+    "Based on Boring Notch by TheBoredTeam and contributors" : {
+
+    },
     "Battery" : {
       "localizations" : {
         "ar" : {
@@ -3703,6 +3724,7 @@
       }
     },
     "Boring Notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3803,6 +3825,7 @@
       }
     },
     "boring.notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3901,6 +3924,21 @@
           }
         }
       }
+    },
+    "Break" : {
+
+    },
+    "Break: %lld min" : {
+
+    },
+    "Build" : {
+
+    },
+    "Cache" : {
+
+    },
+    "Cache cleaner" : {
+
     },
     "Calendar" : {
       "localizations" : {
@@ -4702,6 +4740,9 @@
         }
       }
     },
+    "Choose a folder to find DerivedData and node_modules last modified at least 30 days ago." : {
+
+    },
     "Choose a Music Source" : {
       "localizations" : {
         "ar" : {
@@ -4801,6 +4842,9 @@
           }
         }
       }
+    },
+    "Choose a province and a regency or city in Settings → Prayer Schedule." : {
+
     },
     "Choose any color" : {
       "localizations" : {
@@ -5002,6 +5046,15 @@
         }
       }
     },
+    "Choose Folder" : {
+
+    },
+    "Choose Folder…" : {
+
+    },
+    "Choose the folder again to restore access." : {
+
+    },
     "Choose which service to use when sharing files from the shelf. Click the shelf button to select files, or drag files onto it to share immediately." : {
       "localizations" : {
         "ar" : {
@@ -5201,6 +5254,9 @@
           }
         }
       }
+    },
+    "City" : {
+
     },
     "Clear slot" : {
       "localizations" : {
@@ -5902,6 +5958,18 @@
         }
       }
     },
+    "Compress Image" : {
+
+    },
+    "Compress Image supports single-frame images." : {
+
+    },
+    "Container controls" : {
+
+    },
+    "Containers" : {
+
+    },
     "Continue" : {
       "localizations" : {
         "ar" : {
@@ -6001,6 +6069,12 @@
           }
         }
       }
+    },
+    "Copied" : {
+
+    },
+    "Copies the snippet to the clipboard" : {
+
     },
     "Copy items on drag" : {
       "localizations" : {
@@ -6102,6 +6176,9 @@
         }
       }
     },
+    "Copy snippet" : {
+
+    },
     "Corner radius scaling" : {
       "localizations" : {
         "ar" : {
@@ -6201,6 +6278,24 @@
           }
         }
       }
+    },
+    "Could not copy this snippet." : {
+
+    },
+    "Could not create the ZIP archive." : {
+
+    },
+    "Could not delete this snippet." : {
+
+    },
+    "Could not load TCP listeners." : {
+
+    },
+    "Could not read saved snippets." : {
+
+    },
+    "Could not save this snippet." : {
+
     },
     "Currently selected: %@" : {
       "localizations" : {
@@ -7102,6 +7197,12 @@
         }
       }
     },
+    "Delete" : {
+
+    },
+    "Delete this snippet?" : {
+
+    },
     "Description" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7202,6 +7303,12 @@
           }
         }
       }
+    },
+    "Developer" : {
+
+    },
+    "Developer tools" : {
+
     },
     "Disable" : {
       "extractionState" : "stale",
@@ -7404,6 +7511,9 @@
           }
         }
       }
+    },
+    "Done" : {
+
     },
     "Download" : {
       "localizations" : {
@@ -8005,6 +8115,9 @@
           }
         }
       }
+    },
+    "Edit" : {
+
     },
     "Edit layout" : {
       "localizations" : {
@@ -9408,6 +9521,9 @@
         }
       }
     },
+    "Failed" : {
+
+    },
     "Files dropped on the shelf will be shared via this service" : {
       "localizations" : {
         "ar" : {
@@ -9607,6 +9723,18 @@
           }
         }
       }
+    },
+    "Focus" : {
+
+    },
+    "Focus timer" : {
+
+    },
+    "Focus Timer" : {
+
+    },
+    "Focus: %lld min" : {
+
     },
     "Full screen behavior" : {
       "localizations" : {
@@ -10207,6 +10335,9 @@
           }
         }
       }
+    },
+    "GNU General Public License v3" : {
+
     },
     "Got it!" : {
       "localizations" : {
@@ -11909,6 +12040,9 @@
         }
       }
     },
+    "Keep passwords and tokens in a password manager." : {
+
+    },
     "Layout Preview" : {
       "localizations" : {
         "ar" : {
@@ -12008,6 +12142,15 @@
           }
         }
       }
+    },
+    "License & Attribution" : {
+
+    },
+    "List, start, and stop containers in the local Docker context or Podman connection." : {
+
+    },
+    "Loading prayer schedule…" : {
+
     },
     "Lottie JSON URL" : {
       "localizations" : {
@@ -13709,6 +13852,9 @@
         }
       }
     },
+    "Minutes before prayer: %lld" : {
+
+    },
     "Mirror" : {
       "localizations" : {
         "ar" : {
@@ -14008,6 +14154,18 @@
           }
         }
       }
+    },
+    "Move this folder to Trash?" : {
+
+    },
+    "Move to Trash" : {
+
+    },
+    "Moved to Trash." : {
+
+    },
+    "Music pauses when the break starts. Resume playback from your player when you’re ready." : {
+
     },
     "Music Source" : {
       "localizations" : {
@@ -14409,6 +14567,9 @@
         }
       }
     },
+    "Needs approval" : {
+
+    },
     "Never hide" : {
       "localizations" : {
         "ar" : {
@@ -14508,6 +14669,15 @@
           }
         }
       }
+    },
+    "New Snippet" : {
+
+    },
+    "Next month's schedule is unavailable." : {
+
+    },
+    "No containers." : {
+
     },
     "No custom animation available" : {
       "localizations" : {
@@ -14708,6 +14878,9 @@
           }
         }
       }
+    },
+    "No DerivedData or node_modules older than 30 days found." : {
+
     },
     "No events" : {
       "localizations" : {
@@ -15009,6 +15182,15 @@
           }
         }
       }
+    },
+    "No matching snippets." : {
+
+    },
+    "No snippets yet." : {
+
+    },
+    "No TCP listeners found." : {
+
     },
     "Not Now" : {
       "localizations" : {
@@ -15510,6 +15692,9 @@
         }
       }
     },
+    "Now" : {
+
+    },
     "Open Calendar Settings" : {
       "localizations" : {
         "ar" : {
@@ -15609,6 +15794,9 @@
           }
         }
       }
+    },
+    "Open in Browser" : {
+
     },
     "Open Notch" : {
       "localizations" : {
@@ -16110,6 +16298,9 @@
         }
       }
     },
+    "Pause music at prayer time" : {
+
+    },
     "Pick a Color" : {
       "localizations" : {
         "ar" : {
@@ -16210,6 +16401,9 @@
         }
       }
     },
+    "PID %d" : {
+
+    },
     "Plugged In" : {
       "localizations" : {
         "ar" : {
@@ -16309,6 +16503,12 @@
           }
         }
       }
+    },
+    "Port %u" : {
+
+    },
+    "Prayer Schedule" : {
+
     },
     "Preferred display" : {
       "localizations" : {
@@ -16510,6 +16710,9 @@
         }
       }
     },
+    "Province" : {
+
+    },
     "Quick Share" : {
       "localizations" : {
         "ar" : {
@@ -16710,6 +16913,12 @@
         }
       }
     },
+    "Quick snippets" : {
+
+    },
+    "Quick Snippets" : {
+
+    },
     "Quit" : {
       "localizations" : {
         "ar" : {
@@ -16909,6 +17118,9 @@
           }
         }
       }
+    },
+    "Refresh prayer schedule" : {
+
     },
     "Release name" : {
       "localizations" : {
@@ -17912,6 +18124,7 @@
       }
     },
     "Restart Boring Notch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18011,8 +18224,16 @@
         }
       }
     },
+    "Restart Sela" : {
+
+    },
+    "Retry" : {
+
+    },
+    "Retry Location" : {
+
+    },
     "Running" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -18111,6 +18332,33 @@
           }
         }
       }
+    },
+    "Save" : {
+
+    },
+    "Scan again" : {
+
+    },
+    "Search or Manage Snippets" : {
+
+    },
+    "Search snippets" : {
+
+    },
+    "Sela" : {
+
+    },
+    "Sela is based on Boring Notch by TheBoredTeam and contributors. It is provided without warranty under the GNU GPL version 3. You may redistribute it under the terms of that license." : {
+
+    },
+    "Sela will send SIGTERM to the process listening on port %u." : {
+
+    },
+    "Select a Regency or City" : {
+
+    },
+    "Select Province" : {
+
     },
     "Select the music source you want to use. You can change this later in the app settings." : {
       "localizations" : {
@@ -20212,6 +20460,24 @@
         }
       }
     },
+    "Show when an AI agent finishes or asks for approval." : {
+
+    },
+    "Showing the cached list of regencies and cities." : {
+
+    },
+    "Showing the cached prayer schedule." : {
+
+    },
+    "Showing the cached province list." : {
+
+    },
+    "Showing the cached schedule. Next month's schedule is unavailable." : {
+
+    },
+    "SIGTERM sent to PID %d." : {
+
+    },
     "Slider color" : {
       "localizations" : {
         "ar" : {
@@ -20512,6 +20778,18 @@
         }
       }
     },
+    "Snippet actions" : {
+
+    },
+    "Snippet text" : {
+
+    },
+    "Snippets" : {
+
+    },
+    "Snippets are saved on this Mac. Keep passwords and tokens in a password manager." : {
+
+    },
     "Software updates" : {
       "localizations" : {
         "ar" : {
@@ -20611,6 +20889,12 @@
           }
         }
       }
+    },
+    "Some contents of this cache could not be read." : {
+
+    },
+    "Some folders could not be read." : {
+
     },
     "Speed" : {
       "localizations" : {
@@ -20812,6 +21096,21 @@
         }
       }
     },
+    "Start" : {
+
+    },
+    "Start Focus" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stop %@?" : {
+
+    },
+    "Stop focus timer" : {
+
+    },
     "Stopped" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20912,6 +21211,9 @@
           }
         }
       }
+    },
+    "Succeeded" : {
+
     },
     "Support Us" : {
       "extractionState" : "stale",
@@ -21214,6 +21516,49 @@
         }
       }
     },
+    "TCP & Status" : {
+
+    },
+    "TCP Listeners" : {
+
+    },
+    "Terminate" : {
+
+    },
+    "Terminate %@ (PID %d)?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Terminate %1$@ (PID %2$d)?"
+          }
+        }
+      }
+    },
+    "Terminate Process" : {
+
+    },
+    "Test" : {
+
+    },
+    "The list of regencies and cities is unavailable." : {
+
+    },
+    "The prayer schedule is unavailable. Refresh when you're online." : {
+
+    },
+    "The province list is unavailable." : {
+
+    },
+    "The selected folder is unavailable." : {
+
+    },
+    "The time zone for this location is unavailable." : {
+
+    },
+    "This cache changed since the scan. Scan again before moving it to Trash." : {
+
+    },
     "Time to Full Charge: %lld min" : {
       "localizations" : {
         "ar" : {
@@ -21314,6 +21659,12 @@
         }
       }
     },
+    "Time Zone" : {
+
+    },
+    "Time zone for this province is not available." : {
+
+    },
     "Tint progress bar with accent color" : {
       "localizations" : {
         "ar" : {
@@ -21413,6 +21764,12 @@
           }
         }
       }
+    },
+    "Title" : {
+
+    },
+    "Today's prayer schedule is unavailable." : {
+
     },
     "Toggle Notch Open:" : {
       "localizations" : {
@@ -22115,6 +22472,9 @@
         }
       }
     },
+    "Upcoming prayer: %@" : {
+
+    },
     "Upgrade to Pro" : {
       "localizations" : {
         "ar" : {
@@ -22214,6 +22574,9 @@
           }
         }
       }
+    },
+    "Upstream source" : {
+
     },
     "Use music visualizer spectrogram" : {
       "localizations" : {
@@ -23614,6 +23977,9 @@
           }
         }
       }
+    },
+    "Zip Folder Without node_modules" : {
+
     }
   },
   "version" : "1.0"
