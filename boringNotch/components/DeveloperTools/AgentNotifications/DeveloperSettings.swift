@@ -21,6 +21,7 @@ struct DeveloperSettings: View {
             } footer: {
                 Text("Snippets are saved on this Mac. Keep passwords and tokens in a password manager.")
             }
+            FocusTimerSettings()
         }
         .navigationTitle("Developer")
         .onChange(of: agentNotificationsEnabled) { _, enabled in

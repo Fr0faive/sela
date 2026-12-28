@@ -4,6 +4,7 @@ import SwiftUI
 struct DevTabView: View {
     @Environment(\.openURL) private var openURL
     @Default(.quickSnippetsEnabled) private var quickSnippetsEnabled
+    @Default(.focusTimerEnabled) private var focusTimerEnabled
     @State private var listeners: [DevListener] = []
     @State private var pendingTermination: DevListener?
     @State private var terminating = false
@@ -20,6 +21,9 @@ struct DevTabView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
+                if focusTimerEnabled {
+                    FocusTimerControls()
+                }
                 if quickSnippetsEnabled {
                     Button {
                         SnippetPanel.shared.show()

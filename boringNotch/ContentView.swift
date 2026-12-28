@@ -24,6 +24,7 @@ struct ContentView: View {
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject private var devStatus = DevStatusStore.shared
+    @ObservedObject private var focusTimer = FocusTimer.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
@@ -38,6 +39,7 @@ struct ContentView: View {
 
     @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.agentNotificationsEnabled) private var agentNotificationsEnabled
+    @Default(.focusTimerEnabled) private var focusTimerEnabled
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
     private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
@@ -96,6 +98,13 @@ struct ContentView: View {
         guard agentNotificationsEnabled, let status = devStatus.peek, status.kind == .agent,
               vm.notchState == .open || !vm.hideOnClosed && vm.effectiveClosedNotchHeight >= 18 else { return nil }
         return status.state.color
+    }
+
+    private var closedFocusSession: FocusTimer.Session? {
+        guard focusTimerEnabled, vm.notchState == .closed, !vm.hideOnClosed,
+              vm.effectiveClosedNotchHeight > 0, !coordinator.helloAnimationRunning,
+              !coordinator.sneakPeek.show, !coordinator.expandingView.show else { return nil }
+        return focusTimer.session
     }
 
     var body: some View {
@@ -327,6 +336,12 @@ struct ContentView: View {
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                        }
+
+                      if let session = closedFocusSession {
+                          FocusTimerCountdown(session: session)
+                              .frame(width: max(0, computedChinWidth - 20))
+                              .padding(.bottom, 6)
+                      }
 
                       if coordinator.sneakPeek.show {
                           if (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && !Defaults[.inlineHUD] && vm.notchState == .closed {
