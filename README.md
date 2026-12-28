@@ -11,7 +11,13 @@ Sela is a macOS notch utility for music, files, and developer workflows. It buil
 - Control music, view calendar events and reminders, use the file shelf, and display system HUDs.
 - Inspect local TCP listeners, receive terminal build and test statuses, and see Codex notifications.
 - Keep local snippets, run a focus timer, manage Docker or Podman containers, and move selected caches to Trash.
-- View Indonesian prayer schedules with a countdown and optional macOS reminders.
+- View Indonesian prayer schedules with a countdown, optional macOS reminders, and a full-screen prayer break.
+
+## Prayer Break
+
+Open **Settings → Prayer Schedule → Preview Prayer Break** to try the overlay for 10 seconds without changing playback or reminders. You can select **Skip Break**, then **Keep Break** to return to the timer or **End Break** to close the overlay.
+
+To start a break automatically at prayer time, select your location, enable **Show Full-Screen Prayer Break**, and set the duration. The overlay covers all connected displays. Sela pauses the active media player it controls, and you can resume playback manually after the break.
 
 ## Install
 

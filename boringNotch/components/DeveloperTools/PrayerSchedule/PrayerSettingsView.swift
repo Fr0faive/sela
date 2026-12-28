@@ -82,6 +82,15 @@ struct PrayerSettingsView: View {
             }
             .disabled(!store.preferences.enabled)
 
+            Section("Prayer Break") {
+                Toggle("Show Full-Screen Prayer Break", isOn: binding(\.showsFullScreenBreak))
+                    .disabled(!store.preferences.enabled)
+                Stepper("Break duration: \(store.preferences.prayerBreakMinutes) minutes",
+                        value: binding(\.prayerBreakMinutes), in: PrayerBreakSession.minutesRange)
+                    .disabled(!store.preferences.enabled || !store.preferences.showsFullScreenBreak)
+                Button("Preview Prayer Break") { PrayerBreakOverlay.shared.preview() }
+            }
+
             Section("Reminder Sound") {
                 Toggle("Play prayer reminder sound", isOn: binding(\.playsReminderSound))
                 LabeledContent {

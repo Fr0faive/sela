@@ -104,6 +104,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func onScreenLocked(_ notification: Notification) {
         isScreenLocked = true
+        PrayerBreakOverlay.shared.setLocked(true)
         if !Defaults[.showOnLockScreen] {
             cleanupWindows()
         } else {
@@ -114,6 +115,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func onScreenUnlocked(_ notification: Notification) {
         isScreenLocked = false
+        PrayerBreakOverlay.shared.setLocked(false)
         if !Defaults[.showOnLockScreen] {
             adjustWindowPosition(changeAlpha: true)
         } else {
@@ -470,6 +472,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func screenConfigurationDidChange() {
+        PrayerBreakOverlay.shared.updateVisibility()
         let currentScreens = NSScreen.screens
 
         let screensChanged =

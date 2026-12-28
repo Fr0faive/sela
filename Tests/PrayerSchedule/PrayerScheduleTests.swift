@@ -32,8 +32,9 @@ enum PrayerScheduleTests {
         testNextPrayer()
         testReminderLedger()
         try testReminderPreferences()
+        testPrayerBreak()
         try await testCache(directory: directory)
-        print("Passed prayer chronology, WIB/WITA/WIT, year rollover, deduplication, wake grace, reminder preferences, GET and offline cache.")
+        print("Passed prayer chronology, WIB/WITA/WIT, year rollover, deduplication, wake grace, reminder preferences, prayer breaks, GET and offline cache.")
 
         if CommandLine.arguments.contains("--live") {
             let repository = PrayerRepository(directory: directory.appending(path: "live"))
@@ -124,6 +125,8 @@ enum PrayerScheduleTests {
         var preferences = try decoder.decode(PrayerPreferences.self, from: saved)
         check(preferences.playsReminderSound, "sound is enabled for existing preferences")
         check(preferences.customReminderSoundName == nil, "existing preferences use the default sound")
+        check(!preferences.showsFullScreenBreak && preferences.prayerBreakMinutes == 15,
+              "old preferences default to a 15-minute break that's off")
         check(preferences.showsNotchActivity(isMusicPlaying: true), "existing preferences allow prayer activity during music")
         check(preferences.reminders == [.subuh] && preferences.advanceMinutes == 10 && preferences.pauseMusic,
               "existing reminder settings survive decoding")
@@ -131,12 +134,61 @@ enum PrayerScheduleTests {
         preferences.playsReminderSound = false
         preferences.customReminderSoundName = "Reminder.mp3"
         preferences.showsNotchActivityDuringMusic = false
+        preferences.showsFullScreenBreak = true
+        preferences.prayerBreakMinutes = 23
         let encoded = try JSONEncoder().encode(preferences)
         let restored = try decoder.decode(PrayerPreferences.self, from: encoded)
         check(restored == preferences && !restored.playsReminderSound, "muted reminders stay muted after reload")
         check(restored.customReminderSoundName == "Reminder.mp3", "the custom sound stays selected while muted")
         check(!restored.showsNotchActivity(isMusicPlaying: true), "prayer activity can be hidden during playback")
         check(restored.showsNotchActivity(isMusicPlaying: false), "prayer activity returns when playback stops")
+        check(restored.showsFullScreenBreak && restored.prayerBreakMinutes == 23, "break settings persist")
+    }
+
+    private static func testPrayerBreak() {
+        let now = ContinuousClock.now
+        var preview = PrayerBreakSession(kind: .preview, minutes: 60, now: now)
+        check(preview.remainingSeconds(at: now) == 10, "preview always lasts 10 seconds")
+        check(preview.remainingSeconds(at: now.advanced(by: .milliseconds(9_900))) == 1, "display rounds up")
+        preview.toggleSkipConfirmation()
+        check(preview.isConfirmingSkip, "skip opens confirmation")
+        preview.toggleSkipConfirmation()
+        check(!preview.isConfirmingSkip && preview.remainingSeconds(at: now) == 10,
+              "keep break dismisses confirmation without restarting timer")
+        check(preview.remainingSeconds(at: now.advanced(by: .seconds(10))) == 0,
+              "preview expires at its deadline")
+
+        let prayer = PrayerBreakSession(kind: .prayer(.maghrib), minutes: 15, now: now)
+        check(prayer.remainingSeconds(at: now.advanced(by: .seconds(901))) == 0,
+              "elapsed time past the deadline ends the break")
+        check(PrayerBreakSession(kind: .prayer(.maghrib), minutes: 0, now: now)
+            .remainingSeconds(at: now) == 60, "minimum duration is one minute")
+        check(PrayerBreakSession(kind: .prayer(.maghrib), minutes: 99, now: now)
+            .remainingSeconds(at: now) == 3_600, "maximum duration is one hour")
+
+        var settings = PrayerPreferences(advanceMinutes: 10)
+        settings.showsFullScreenBreak = true
+        let onTime = utc("2026-12-31T21:19:00Z")
+        let schedule = ["2027-01-01": row("2027-01-01")]
+        let calendar = jakarta.zone!.calendar
+        func events() -> [PrayerReminder] {
+            PrayerSchedule.reminders(in: schedule, location: jakarta, preferences: settings,
+                                     near: onTime, calendar: calendar)
+        }
+        let breakEvents = events()
+        check(breakEvents.count == 5 && breakEvents.allSatisfy { $0.phase == .onTime && !$0.showsAlert },
+              "break alone schedules only the five on-time events, with no banners")
+        var ledger = PrayerReminderLedger(delivered: [:])
+        check(ledger.claim(breakEvents, at: onTime.addingTimeInterval(-60)).isEmpty,
+              "no breaks before prayer time")
+        check(ledger.claim(breakEvents, at: onTime).map(\.occurrence.time) == [.subuh],
+              "break can begin with no banners enabled")
+        check(ledger.claim(breakEvents, at: onTime.addingTimeInterval(15)).isEmpty, "no duplicate breaks")
+        var afterSleep = PrayerReminderLedger(delivered: [:])
+        check(afterSleep.claim(breakEvents, at: onTime.addingTimeInterval(61)).isEmpty,
+              "waking after grace does not start a break")
+        settings.enabled = false
+        check(events().isEmpty, "disabling prayer schedule suppresses breaks")
     }
 
     private static func testCache(directory: URL) async throws {

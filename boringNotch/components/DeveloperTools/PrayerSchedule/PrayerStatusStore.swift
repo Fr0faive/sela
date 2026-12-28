@@ -49,6 +49,7 @@ final class PrayerStatusStore: ObservableObject {
         center.publisher(for: NSWorkspace.willSleepNotification).sink { [weak self] _ in
             Task { @MainActor in
                 self?.sleeping = true
+                PrayerBreakOverlay.shared.setSleeping(true)
                 self?.alarmTask?.cancel()
                 self?.dismissAlert()
             }
@@ -56,6 +57,7 @@ final class PrayerStatusStore: ObservableObject {
         center.publisher(for: NSWorkspace.didWakeNotification).sink { [weak self] _ in
             Task { @MainActor in
                 self?.sleeping = false
+                PrayerBreakOverlay.shared.setSleeping(false)
                 self?.synchronize()
             }
         }.store(in: &subscriptions)
@@ -82,6 +84,9 @@ final class PrayerStatusStore: ObservableObject {
         guard updated != preferences else { return }
         let locationChanged = updated.location != preferences.location
         let enabledChanged = updated.enabled != preferences.enabled
+        if locationChanged || !updated.enabled || !updated.showsFullScreenBreak {
+            PrayerBreakOverlay.shared.endScheduledBreak()
+        }
         if !updated.playsReminderSound && preferences.playsReminderSound {
             reminderAudio.stop()
         }
@@ -235,8 +240,11 @@ final class PrayerStatusStore: ObservableObject {
 
     private func deliver(_ event: PrayerReminder, location: PrayerLocation) {
         if event.phase == .onTime {
-            if preferences.pauseMusic, MusicManager.shared.isPlaying {
+            if (preferences.pauseMusic || preferences.showsFullScreenBreak), MusicManager.shared.isPlaying {
                 MusicManager.shared.pause()
+            }
+            if preferences.showsFullScreenBreak {
+                PrayerBreakOverlay.shared.begin(prayer: event.occurrence.time, minutes: preferences.prayerBreakMinutes)
             }
             if event.showsAlert {
                 alert = event.occurrence

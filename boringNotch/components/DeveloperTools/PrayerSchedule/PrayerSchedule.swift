@@ -151,6 +151,18 @@ struct PrayerPreferences: Codable, Equatable, Sendable {
     var reminderSound: Bool?
     var customReminderSoundName: String?
     var notchActivityDuringMusic: Bool?
+    var fullScreenBreak: Bool?
+    var breakMinutes: Int?
+
+    var showsFullScreenBreak: Bool {
+        get { fullScreenBreak ?? false }
+        set { fullScreenBreak = newValue }
+    }
+
+    var prayerBreakMinutes: Int {
+        get { breakMinutes ?? PrayerBreakSession.defaultMinutes }
+        set { breakMinutes = newValue }
+    }
 
     var playsReminderSound: Bool {
         get { reminderSound ?? true }
@@ -209,7 +221,7 @@ enum PrayerSchedule {
             guard let schedule = days[dayKey(for: day, calendar: calendar)] else { return [] }
             return PrayerTime.reminders.flatMap { time -> [PrayerReminder] in
                 let showsAlert = preferences.reminders.contains(time)
-                guard showsAlert || preferences.pauseMusic,
+                guard showsAlert || preferences.pauseMusic || preferences.showsFullScreenBreak,
                       let occurrence = schedule.occurrence(time, calendar: calendar) else { return [] }
                 let prefix = [location.province, location.city, occurrence.localDate, time.rawValue].joined(separator: "|")
                 let onTime = PrayerReminder(id: prefix + "|onTime", occurrence: occurrence, phase: .onTime,
