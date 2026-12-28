@@ -211,8 +211,9 @@ final class ShelfItemViewModel: ObservableObject {
         ensureContextMenuSelection()
         let menu = NSMenu()
 
-        func addMenuItem(title: String) {
+        func addMenuItem(title: String, quickAction: ShelfQuickAction? = nil) {
             let mi = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            mi.representedObject = quickAction
             menu.addItem(mi)
         }
 
@@ -222,7 +223,6 @@ final class ShelfItemViewModel: ObservableObject {
             if case .link(let url) = itm.kind { return url }
             return nil
         }
-        let selectedFolderURLs = selectedFileURLs.filter { isDirectory($0) }
         // URLs valid for Open/Open With (exclude folders)
         let selectedOpenableURLs = selectedItems.compactMap { itm -> URL? in
             if let u = itm.fileURL { return isDirectory(u) ? nil : u }
@@ -354,17 +354,19 @@ final class ShelfItemViewModel: ObservableObject {
             let compressItem = NSMenuItem(title: "Compress", action: nil, keyEquivalent: "")
             menu.addItem(compressItem)
         }
+        if selectedFileURLs.contains(where: ShelfQuickAction.zipFolder.accepts) {
+            addMenuItem(title: ShelfQuickAction.zipFolder.title, quickAction: .zipFolder)
+        }
+        if !imageURLs.isEmpty {
+            addMenuItem(title: ShelfQuickAction.compressImage.title, quickAction: .compressImage)
+        }
 
         if selectedItems.count == 1, case .file(_) = item.kind { addMenuItem(title: "Rename") }
 
         // Always show "Copy" for all item types
         addMenuItem(title: "Copy")
-        // If there are file URLs, add "Copy Path" as an alternate menu item (Option key)
         if !selectedFileURLs.isEmpty {
-            let copyPathItem = NSMenuItem(title: "Copy Path", action: nil, keyEquivalent: "")
-            copyPathItem.isAlternate = true
-            copyPathItem.keyEquivalentModifierMask = [.option]
-            menu.addItem(copyPathItem)
+            addMenuItem(title: "Copy Path")
         }
 
         menu.addItem(NSMenuItem.separator())
@@ -414,6 +416,11 @@ final class ShelfItemViewModel: ObservableObject {
 
         @MainActor @objc func handle(_ sender: NSMenuItem) {
             let title = sender.title
+
+            if let quickAction = sender.representedObject as? ShelfQuickAction {
+                runQuickAction(quickAction)
+                return
+            }
 
             if let marker = sender.representedObject as? String, marker == "__OTHER__" {
                 openWithPanel()
@@ -579,6 +586,33 @@ final class ShelfItemViewModel: ObservableObject {
                 
             default:
                 break
+            }
+        }
+
+        @MainActor
+        private func runQuickAction(_ action: ShelfQuickAction) {
+            let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let urls = selected.compactMap(\.fileURL)
+            Task {
+                let (bookmarks, errors) = await Task.detached(priority: .utility) {
+                    var bookmarks: [Data] = []
+                    var errors: [String] = []
+                    for url in urls where action.accepts(url) {
+                        do {
+                            bookmarks.append(try action.makeShelfFile(from: url))
+                        } catch {
+                            errors.append("\(url.lastPathComponent) — \(error.localizedDescription)")
+                        }
+                    }
+                    return (bookmarks, errors)
+                }.value
+
+                ShelfStateViewModel.shared.add(bookmarks.map {
+                    ShelfItem(kind: .file(bookmark: $0), isTemporary: true)
+                })
+                if !errors.isEmpty {
+                    showErrorAlert(title: action.title, message: errors.joined(separator: "\n"))
+                }
             }
         }
 
