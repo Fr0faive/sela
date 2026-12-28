@@ -5,6 +5,7 @@
 //  Created by Hugo Persson on 2024-08-25.
 //
 
+import Defaults
 import SwiftUI
 
 struct TabModel: Identifiable {
@@ -25,10 +26,23 @@ struct TabSelectionView: View {
     let showShelf: Bool
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject private var prayer = PrayerStatusStore.shared
+    @Default(.devTabEnabled) private var devTabEnabled
     @Namespace var animation
+
+    private var visibleTabs: [TabModel] {
+        tabs.filter { tab in
+            switch tab.view {
+            case .home: true
+            case .shelf: showShelf
+            case .dev: devTabEnabled
+            case .prayer: prayer.preferences.enabled
+            }
+        }
+    }
+
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(tabs.filter { (showShelf || $0.view != .shelf) && (prayer.preferences.enabled || $0.view != .prayer) }) { tab in
+            ForEach(visibleTabs) { tab in
                     TabButton(label: tab.label, icon: tab.icon, selected: coordinator.currentView == tab.view) {
                         withAnimation(.smooth) {
                             coordinator.currentView = tab.view

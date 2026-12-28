@@ -2,6 +2,7 @@ import Defaults
 import SwiftUI
 
 extension Defaults.Keys {
+    static let devTabEnabled = Key<Bool>("devTabEnabled", default: true)
     static let agentNotificationsEnabled = Key<Bool>("agentNotificationsEnabled", default: true)
 }
 
@@ -13,6 +14,9 @@ struct DeveloperSettings: View {
 
     var body: some View {
         Form {
+            Section {
+                Defaults.Toggle("Show Dev tab", key: .devTabEnabled)
+            }
             Section {
                 Toggle("AI agent notifications", isOn: $agentNotificationsEnabled)
             } footer: {
