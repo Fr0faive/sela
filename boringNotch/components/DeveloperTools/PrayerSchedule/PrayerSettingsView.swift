@@ -17,8 +17,8 @@ struct PrayerSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Jadwal Sholat", isOn: binding(\.enabled))
-                Picker("Provinsi", selection: Binding(get: { store.preferences.province }, set: { province in
+                Toggle("Prayer Schedule", isOn: binding(\.enabled))
+                Picker("Province", selection: Binding(get: { store.preferences.province }, set: { province in
                     guard province != store.preferences.province else { return }
                     cities = []
                     cityStatus = nil
@@ -27,31 +27,31 @@ struct PrayerSettingsView: View {
                         $0.city = ""
                     }
                 })) {
-                    Text("Pilih provinsi").tag("")
+                    Text("Select Province").tag("")
                     ForEach(choices(provinces, selected: store.preferences.province), id: \.self) {
                         Text(verbatim: $0).tag($0)
                     }
                 }
-                Picker("Kabupaten atau kota", selection: binding(\.city)) {
-                    Text("Pilih kabupaten atau kota").tag("")
+                Picker("City", selection: binding(\.city)) {
+                    Text("Select a Regency or City").tag("")
                     ForEach(choices(cities, selected: store.preferences.city), id: \.self) {
                         Text(verbatim: $0).tag($0)
                     }
                 }
                 .disabled(store.preferences.province.isEmpty)
                 if let zone = store.preferences.location?.zone {
-                    LabeledContent("Zona waktu", value: zone.rawValue)
+                    LabeledContent("Time Zone", value: zone.rawValue)
                 } else if store.preferences.location != nil {
-                    Text("Zona waktu untuk provinsi ini belum tersedia.")
+                    Text("Time zone for this province is not available.")
                         .foregroundStyle(.secondary)
                 }
                 if let status = provinceStatus ?? cityStatus {
                     Text(verbatim: status).foregroundStyle(.secondary)
-                    Button("Muat ulang lokasi") { retry += 1 }
+                    Button("Retry Location") { retry += 1 }
                 }
             }
 
-            Section("Pengingat") {
+            Section("Reminders") {
                 ForEach(PrayerTime.reminders, id: \.self) { time in
                     Toggle(isOn: Binding(get: { store.preferences.reminders.contains(time) }, set: { enabled in
                         store.update {
@@ -64,29 +64,29 @@ struct PrayerSettingsView: View {
                         Text(verbatim: time.title)
                     }
                 }
-                Stepper("Menit sebelum waktu sholat: \(store.preferences.advanceMinutes)",
+                Stepper("Minutes before prayer: \(store.preferences.advanceMinutes)",
                         value: binding(\.advanceMinutes), in: 0...60)
                 .disabled(store.preferences.reminders.isEmpty)
-                Toggle("Jeda musik saat masuk waktu sholat", isOn: binding(\.pauseMusic))
+                Toggle("Pause music at prayer time", isOn: binding(\.pauseMusic))
                 if store.notificationPermission == .denied {
-                    Text("Aktifkan notifikasi Boring Notch di Pengaturan Sistem untuk melihat banner macOS.")
+                    Text("Allow Boring Notch notifications in System Settings to show macOS banners.")
                         .foregroundStyle(.secondary)
                 } else if store.notificationPermission == .notDetermined && !store.preferences.reminders.isEmpty {
-                    Button("Izinkan notifikasi macOS") { store.requestNotificationPermission() }
+                    Button("Allow macOS Notifications") { store.requestNotificationPermission() }
                 }
             }
             .disabled(!store.preferences.enabled)
         }
-        .navigationTitle("Jadwal Sholat")
+        .navigationTitle("Prayer Schedule")
         .task(id: retry) {
             do {
                 let result = try await PrayerRepository.shared.provinces()
                 guard !Task.isCancelled else { return }
                 provinces = result.names
-                provinceStatus = result.cached ? String(localized: "Daftar provinsi dari cache.") : nil
+                provinceStatus = result.cached ? String(localized: "Showing the cached province list.") : nil
             } catch {
                 guard !Task.isCancelled else { return }
-                provinceStatus = String(localized: "Daftar provinsi belum tersedia.")
+                provinceStatus = String(localized: "The province list is unavailable.")
             }
         }
         .task(id: CityRequest(province: store.preferences.province, retry: retry)) {
@@ -96,10 +96,10 @@ struct PrayerSettingsView: View {
                 let result = try await PrayerRepository.shared.cities(in: province)
                 guard !Task.isCancelled, province == store.preferences.province else { return }
                 cities = result.names
-                cityStatus = result.cached ? String(localized: "Daftar kabupaten dan kota dari cache.") : nil
+                cityStatus = result.cached ? String(localized: "Showing the cached list of regencies and cities.") : nil
             } catch {
                 guard !Task.isCancelled, province == store.preferences.province else { return }
-                cityStatus = String(localized: "Daftar kabupaten dan kota belum tersedia.")
+                cityStatus = String(localized: "The list of regencies and cities is unavailable.")
             }
         }
     }

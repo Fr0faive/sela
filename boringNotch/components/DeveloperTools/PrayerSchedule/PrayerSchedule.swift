@@ -76,7 +76,18 @@ enum PrayerTime: String, CaseIterable, Codable, Sendable {
 
     static let reminders: [Self] = [.subuh, .dzuhur, .ashar, .maghrib, .isya]
 
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .imsak: "Imsak"
+        case .subuh: "Fajr"
+        case .terbit: "Sunrise"
+        case .dhuha: "Duha"
+        case .dzuhur: "Dhuhr"
+        case .ashar: "Asr"
+        case .maghrib: "Maghrib"
+        case .isya: "Isha"
+        }
+    }
 }
 
 struct PrayerDay: Codable, Sendable {

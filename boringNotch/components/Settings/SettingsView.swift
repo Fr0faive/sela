@@ -55,7 +55,7 @@ struct SettingsView: View {
                     Label("Developer", systemImage: "terminal")
                 }
                 NavigationLink(value: "PrayerSchedule") {
-                    Label("Jadwal Sholat", systemImage: "moon.stars")
+                    Label("Prayer Schedule", systemImage: "moon.stars")
                 }
                 NavigationLink(value: "Shortcuts") {
                     Label("Shortcuts", systemImage: "keyboard")

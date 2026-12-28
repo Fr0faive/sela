@@ -21,8 +21,8 @@ struct PrayerScheduleView: View {
                             Image(systemName: "arrow.clockwise")
                         }
                         .buttonStyle(.borderless)
-                        .help("Muat ulang jadwal")
-                        .accessibilityLabel("Muat ulang jadwal")
+                        .help("Refresh prayer schedule")
+                        .accessibilityLabel("Refresh prayer schedule")
                     }
                     if let day = store.today {
                         Text(verbatim: day.date)
@@ -51,7 +51,7 @@ struct PrayerScheduleView: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("Pilih provinsi dan kabupaten atau kota di Settings → Jadwal Sholat.")
+                    Text("Choose a province and a regency or city in Settings → Prayer Schedule.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -63,14 +63,14 @@ struct PrayerScheduleView: View {
     }
 
     private var statusMessage: LocalizedStringKey? {
-        guard store.preferences.location?.zone != nil else { return "Zona waktu wilayah ini belum tersedia." }
+        guard store.preferences.location?.zone != nil else { return "The time zone for this location is unavailable." }
         return switch store.source {
-        case .loading: "Memuat jadwal…"
-        case .online: store.today == nil ? "Jadwal hari ini belum tersedia." : nil
-        case .cached: store.today == nil ? "Jadwal hari ini belum tersedia." : "Menampilkan jadwal dari cache."
+        case .loading: "Loading prayer schedule…"
+        case .online: store.today == nil ? "Today's prayer schedule is unavailable." : nil
+        case .cached: store.today == nil ? "Today's prayer schedule is unavailable." : "Showing the cached prayer schedule."
         case .incomplete(let usingCache):
-            usingCache ? "Jadwal dari cache. Bulan berikutnya belum tersedia." : "Jadwal bulan berikutnya belum tersedia."
-        case .unavailable: "Jadwal belum tersedia. Coba muat ulang saat online."
+            usingCache ? "Showing the cached schedule. Next month's schedule is unavailable." : "Next month's schedule is unavailable."
+        case .unavailable: "The prayer schedule is unavailable. Refresh when you're online."
         }
     }
 }
@@ -99,7 +99,7 @@ struct PrayerAlertView: View {
     let occurrence: PrayerOccurrence
 
     var body: some View {
-        Label("Waktu \(occurrence.time.title)", systemImage: "bell.fill")
+        Label("\(occurrence.time.title) prayer time", systemImage: "bell.fill")
             .font(.caption.weight(.semibold))
             .foregroundStyle(.mint)
             .lineLimit(1)

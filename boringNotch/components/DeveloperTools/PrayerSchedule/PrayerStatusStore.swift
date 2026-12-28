@@ -234,7 +234,9 @@ final class PrayerStatusStore: ObservableObject {
                   event.phase == .onTime || Date.now < event.occurrence.instant else { return }
             let content = UNMutableNotificationContent()
             let name = event.occurrence.time.title
-            content.title = event.phase == .onTime ? "Waktu \(name)" : "Menjelang \(name)"
+            content.title = event.phase == .onTime
+                ? String(localized: "\(name) prayer time")
+                : String(localized: "Upcoming prayer: \(name)")
             content.body = "\(location.city) · \(event.occurrence.localTime) \(location.zone?.rawValue ?? "")"
             content.sound = .default
             let request = UNNotificationRequest(identifier: "prayer." + event.id, content: content, trigger: nil)
