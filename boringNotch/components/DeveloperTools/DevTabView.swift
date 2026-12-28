@@ -2,13 +2,14 @@ import Defaults
 import SwiftUI
 
 private enum DevSection: String, CaseIterable {
-    case activity, focus, snippets, docker, cache
+    case activity, focus, snippets, clipboard, docker, cache
 
     var title: LocalizedStringKey {
         switch self {
         case .activity: "TCP & Status"
         case .focus: "Focus Timer"
         case .snippets: "Snippets"
+        case .clipboard: "Clipboard"
         case .docker: "Containers"
         case .cache: "Cache"
         }
@@ -18,9 +19,11 @@ private enum DevSection: String, CaseIterable {
 struct DevTabView: View {
     @Default(.focusTimerEnabled) private var focusTimerEnabled
     @Default(.quickSnippetsEnabled) private var quickSnippetsEnabled
+    @Default(.clipboardHistoryEnabled) private var clipboardHistoryEnabled
     @Default(.dockerControlsEnabled) private var dockerControlsEnabled
     @Default(.cacheCleanerEnabled) private var cacheCleanerEnabled
     @AppStorage("selectedDevSection") private var selected: DevSection = .activity
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var available: [DevSection] {
         DevSection.allCases.filter { section in
@@ -28,6 +31,7 @@ struct DevTabView: View {
             case .activity: true
             case .focus: focusTimerEnabled
             case .snippets: quickSnippetsEnabled
+            case .clipboard: clipboardHistoryEnabled
             case .docker: dockerControlsEnabled
             case .cache: cacheCleanerEnabled
             }
@@ -49,19 +53,29 @@ struct DevTabView: View {
                 .controlSize(.small)
             }
 
-            switch section {
-            case .activity:
-                DevActivityView()
-            case .focus:
-                FocusTimerControls()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case .snippets:
-                SnippetTabView()
-            case .docker:
-                DockerTabView()
-            case .cache:
-                CacheCleanerView()
+            ZStack(alignment: .top) {
+                Group {
+                    switch section {
+                    case .activity:
+                        DevActivityView()
+                    case .focus:
+                        FocusTimerControls()
+                    case .snippets:
+                        SnippetTabView()
+                    case .clipboard:
+                        ClipboardTabView()
+                    case .docker:
+                        DockerTabView()
+                    case .cache:
+                        CacheCleanerView()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .id(section)
+                .transition(reduceMotion ? .opacity : .scale(scale: 0.8, anchor: .top).combined(with: .opacity))
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .animation(.smooth(duration: reduceMotion ? 0.15 : 0.35), value: section)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.horizontal, 12)

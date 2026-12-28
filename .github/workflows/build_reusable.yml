@@ -103,7 +103,7 @@ jobs:
         run: |
           xcodebuild clean archive \
             -project "$PROJECT_NAME.xcodeproj" \
-            -scheme "$PROJECT_NAME" \
+            -scheme "$APP_NAME" \
             -archivePath "$PROJECT_NAME" \
             -destination "generic/platform=macOS" \
             DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \

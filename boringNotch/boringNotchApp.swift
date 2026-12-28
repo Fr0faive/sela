@@ -294,6 +294,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         PrayerStatusStore.shared.start()
+        ClipboardStore.shared.start()
 
         NotificationCenter.default.addObserver(
             self,

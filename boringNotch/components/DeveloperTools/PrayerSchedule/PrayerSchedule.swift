@@ -148,6 +148,23 @@ struct PrayerPreferences: Codable, Equatable, Sendable {
     var reminders: Set<PrayerTime> = []
     var advanceMinutes = 0
     var pauseMusic = false
+    var reminderSound: Bool?
+    var customReminderSoundName: String?
+    var notchActivityDuringMusic: Bool?
+
+    var playsReminderSound: Bool {
+        get { reminderSound ?? true }
+        set { reminderSound = newValue }
+    }
+
+    var showsNotchActivityDuringMusic: Bool {
+        get { notchActivityDuringMusic ?? true }
+        set { notchActivityDuringMusic = newValue }
+    }
+
+    func showsNotchActivity(isMusicPlaying: Bool) -> Bool {
+        enabled && (!isMusicPlaying || showsNotchActivityDuringMusic)
+    }
 
     var location: PrayerLocation? {
         guard !province.isEmpty, !city.isEmpty else { return nil }

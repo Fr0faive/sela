@@ -53,3 +53,5 @@ build/
 *.xcarchive
 *.dSYM
 
+!boringNotch.xcodeproj/xcshareddata/xcschemes/Sela.xcscheme
+

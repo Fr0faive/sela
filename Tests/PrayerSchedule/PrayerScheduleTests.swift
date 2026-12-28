@@ -31,8 +31,9 @@ enum PrayerScheduleTests {
         let directory = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         testNextPrayer()
         testReminderLedger()
+        try testReminderPreferences()
         try await testCache(directory: directory)
-        print("Passed prayer chronology, WIB/WITA/WIT, year rollover, deduplication, wake grace, GET and offline cache.")
+        print("Passed prayer chronology, WIB/WITA/WIT, year rollover, deduplication, wake grace, reminder preferences, GET and offline cache.")
 
         if CommandLine.arguments.contains("--live") {
             let repository = PrayerRepository(directory: directory.appending(path: "live"))
@@ -112,6 +113,30 @@ enum PrayerScheduleTests {
         let pauseOnly = PrayerSchedule.reminders(in: days, location: jakarta, preferences: config,
                                                  near: now, calendar: calendar)
         check(pauseOnly.count == 5 && pauseOnly.allSatisfy { !$0.showsAlert && $0.phase == .onTime }, "pause only mode")
+    }
+
+    private static func testReminderPreferences() throws {
+        let saved = Data("""
+            {"enabled":true,"province":"DKI Jakarta","city":"Kota Jakarta","reminders":["subuh"],
+             "advanceMinutes":10,"pauseMusic":true}
+            """.utf8)
+        let decoder = JSONDecoder()
+        var preferences = try decoder.decode(PrayerPreferences.self, from: saved)
+        check(preferences.playsReminderSound, "sound is enabled for existing preferences")
+        check(preferences.customReminderSoundName == nil, "existing preferences use the default sound")
+        check(preferences.showsNotchActivity(isMusicPlaying: true), "existing preferences allow prayer activity during music")
+        check(preferences.reminders == [.subuh] && preferences.advanceMinutes == 10 && preferences.pauseMusic,
+              "existing reminder settings survive decoding")
+
+        preferences.playsReminderSound = false
+        preferences.customReminderSoundName = "Reminder.mp3"
+        preferences.showsNotchActivityDuringMusic = false
+        let encoded = try JSONEncoder().encode(preferences)
+        let restored = try decoder.decode(PrayerPreferences.self, from: encoded)
+        check(restored == preferences && !restored.playsReminderSound, "muted reminders stay muted after reload")
+        check(restored.customReminderSoundName == "Reminder.mp3", "the custom sound stays selected while muted")
+        check(!restored.showsNotchActivity(isMusicPlaying: true), "prayer activity can be hidden during playback")
+        check(restored.showsNotchActivity(isMusicPlaying: false), "prayer activity returns when playback stops")
     }
 
     private static func testCache(directory: URL) async throws {

@@ -701,9 +701,6 @@
         }
       }
     },
-    "%@ prayer time" : {
-
-    },
     "%d%%" : {
       "localizations" : {
         "ar" : {
@@ -2920,6 +2917,9 @@
         }
       }
     },
+    "Automatic" : {
+
+    },
     "Automatically check for updates" : {
       "localizations" : {
         "ar" : {
@@ -4946,6 +4946,9 @@
         }
       }
     },
+    "Choose Audio File…" : {
+
+    },
     "Choose between your system accent color or customize it with your own selection." : {
       "localizations" : {
         "ar" : {
@@ -5258,6 +5261,9 @@
     "City" : {
 
     },
+    "Clear History" : {
+
+    },
     "Clear slot" : {
       "localizations" : {
         "ar" : {
@@ -5357,6 +5363,9 @@
           }
         }
       }
+    },
+    "Clipboard" : {
+
     },
     "Close" : {
       "localizations" : {
@@ -6073,7 +6082,13 @@
     "Copied" : {
 
     },
+    "Copied image" : {
+
+    },
     "Copies the snippet to the clipboard" : {
+
+    },
+    "Copy failed" : {
 
     },
     "Copy items on drag" : {
@@ -6177,6 +6192,12 @@
       }
     },
     "Copy snippet" : {
+
+    },
+    "Copy text, links, or images to see them here." : {
+
+    },
+    "Copy to clipboard" : {
 
     },
     "Corner radius scaling" : {
@@ -7200,6 +7221,9 @@
     "Delete" : {
 
     },
+    "Delete clipboard entry" : {
+
+    },
     "Delete this snippet?" : {
 
     },
@@ -7511,6 +7535,9 @@
           }
         }
       }
+    },
+    "Dismiss prayer reminder" : {
+
     },
     "Done" : {
 
@@ -9736,6 +9763,9 @@
     "Focus: %lld min" : {
 
     },
+    "Full Focus" : {
+
+    },
     "Full screen behavior" : {
       "localizations" : {
         "ar" : {
@@ -10336,6 +10366,9 @@
         }
       }
     },
+    "Glass (Default)" : {
+
+    },
     "GNU General Public License v3" : {
 
     },
@@ -10738,6 +10771,9 @@
           }
         }
       }
+    },
+    "Hide during media playback" : {
+
     },
     "Hide for all apps" : {
       "localizations" : {
@@ -12039,6 +12075,12 @@
           }
         }
       }
+    },
+    "It’s time for %@ prayer." : {
+
+    },
+    "Keep copied text, links, and images until Sela quits." : {
+
     },
     "Keep passwords and tokens in a password manager." : {
 
@@ -15183,6 +15225,9 @@
         }
       }
     },
+    "No matching clipboard entries." : {
+
+    },
     "No matching snippets." : {
 
     },
@@ -15391,6 +15436,9 @@
           }
         }
       }
+    },
+    "Notch display" : {
+
     },
     "Notch height on non-notch displays" : {
       "localizations" : {
@@ -15691,9 +15739,6 @@
           }
         }
       }
-    },
-    "Now" : {
-
     },
     "Open Calendar Settings" : {
       "localizations" : {
@@ -16404,6 +16449,9 @@
     "PID %d" : {
 
     },
+    "Play prayer reminder sound" : {
+
+    },
     "Plugged In" : {
       "localizations" : {
         "ar" : {
@@ -16609,6 +16657,9 @@
           }
         }
       }
+    },
+    "Preview" : {
+
     },
     "Progress bar style" : {
       "localizations" : {
@@ -17421,6 +17472,9 @@
           }
         }
       }
+    },
+    "Reminder Sound" : {
+
     },
     "Reminders" : {
       "localizations" : {
@@ -18337,6 +18391,9 @@
 
     },
     "Scan again" : {
+
+    },
+    "Search clipboard text" : {
 
     },
     "Search or Manage Snippets" : {
@@ -20260,6 +20317,9 @@
         }
       }
     },
+    "Show prayer reminders and countdown in the notch during music" : {
+
+    },
     "Show settings icon in notch" : {
       "localizations" : {
         "ar" : {
@@ -20894,6 +20954,9 @@
 
     },
     "Some folders could not be read." : {
+
+    },
+    "Sound" : {
 
     },
     "Speed" : {
@@ -21541,6 +21604,9 @@
     "Test" : {
 
     },
+    "The custom reminder sound couldn’t be removed." : {
+
+    },
     "The list of regencies and cities is unavailable." : {
 
     },
@@ -21556,7 +21622,13 @@
     "The time zone for this location is unavailable." : {
 
     },
+    "This audio file couldn’t be used. Choose another file." : {
+
+    },
     "This cache changed since the scan. Scan again before moving it to Trash." : {
+
+    },
+    "This reminder sound couldn’t be played." : {
 
     },
     "Time to Full Charge: %lld min" : {
@@ -22576,6 +22648,9 @@
       }
     },
     "Upstream source" : {
+
+    },
+    "Use Default Sound" : {
 
     },
     "Use music visualizer spectrogram" : {

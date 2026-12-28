@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import UserNotifications
 
 struct PrayerSettingsView: View {
@@ -7,6 +8,8 @@ struct PrayerSettingsView: View {
     @State private var cities: [String] = []
     @State private var provinceStatus: String?
     @State private var cityStatus: String?
+    @State private var choosingSound = false
+    @State private var soundError: LocalizedStringKey?
     @State private var retry = 0
 
     private struct CityRequest: Equatable {
@@ -67,6 +70,8 @@ struct PrayerSettingsView: View {
                 Stepper("Minutes before prayer: \(store.preferences.advanceMinutes)",
                         value: binding(\.advanceMinutes), in: 0...60)
                 .disabled(store.preferences.reminders.isEmpty)
+                Toggle("Show prayer reminders and countdown in the notch during music",
+                       isOn: binding(\.showsNotchActivityDuringMusic))
                 Toggle("Pause music at prayer time", isOn: binding(\.pauseMusic))
                 if store.notificationPermission == .denied {
                     Text("Allow Sela notifications in System Settings to show macOS banners.")
@@ -76,8 +81,54 @@ struct PrayerSettingsView: View {
                 }
             }
             .disabled(!store.preferences.enabled)
+
+            Section("Reminder Sound") {
+                Toggle("Play prayer reminder sound", isOn: binding(\.playsReminderSound))
+                LabeledContent {
+                    if let name = store.preferences.customReminderSoundName {
+                        Text(verbatim: name)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .help(name)
+                    } else {
+                        Text("Glass (Default)")
+                    }
+                } label: {
+                    Text("Sound")
+                }
+                HStack {
+                    Button("Choose Audio File…") { choosingSound = true }
+                    Button("Preview") {
+                        soundError = store.playSelectedReminderSound() ? nil : "This reminder sound couldn’t be played."
+                    }
+                    Button("Stop") { store.stopReminderSound() }
+                    if store.preferences.customReminderSoundName != nil {
+                        Button("Use Default Sound") {
+                            do {
+                                try store.resetReminderSound()
+                                soundError = nil
+                            } catch {
+                                soundError = "The custom reminder sound couldn’t be removed."
+                            }
+                        }
+                    }
+                }
+                if let soundError {
+                    Text(soundError)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(!store.preferences.enabled)
         }
         .navigationTitle("Prayer Schedule")
+        .fileImporter(isPresented: $choosingSound, allowedContentTypes: [.audio]) { result in
+            do {
+                try store.importReminderSound(from: result.get())
+                soundError = nil
+            } catch {
+                soundError = "This audio file couldn’t be used. Choose another file."
+            }
+        }
         .task(id: retry) {
             do {
                 let result = try await PrayerRepository.shared.provinces()
