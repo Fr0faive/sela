@@ -877,6 +877,13 @@ struct About: View {
 
                 UpdaterSettingsView(updater: updaterController.updater)
 
+                Section("License & Attribution") {
+                    Text("Based on Boring Notch by TheBoredTeam and contributors. This modified fork is provided without warranty under the GNU GPL version 3. You may redistribute it under the terms of that license.")
+                        .foregroundStyle(.secondary)
+                    Link("Fork source", destination: URL(string: "https://github.com/Fr0faive/boring.notch")!)
+                    Link("GNU General Public License v3", destination: URL(string: "https://www.gnu.org/licenses/gpl-3.0.html")!)
+                }
+
                 HStack(spacing: 30) {
                     Spacer(minLength: 0)
                     Button {

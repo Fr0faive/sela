@@ -42,6 +42,10 @@ Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch th
 - [Buy us a coffee!](#buy-us-a-coffee)
 - [Acknowledgments](#-acknowledgments)-->
 
+## Fork and license
+
+This is a modified fork of [Boring Notch by TheBoredTeam and contributors](https://github.com/TheBoredTeam/boring.notch), distributed under [GNU GPL version 3](LICENSE). See the [fork notice](NOTICE) for credits and modification history and the [distribution guide](docs/fork-distribution.md) for binary releases.
+
 ## Installation
 
 **System Requirements:**
@@ -189,7 +193,7 @@ We would like to express our gratitude to the authors and maintainers of the ope
 - **[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)** –  An open-source project that allowed us to use the Now Playing source in macOS 15.4+
 - **[NotchDrop](https://github.com/Lakr233/NotchDrop)** – An open-source project that has been instrumental in developing the first version of the "Shelf" feature in Boring Notch.
 
-For a full list of licenses and attributions, please see the [Third-Party Licenses](./THIRD_PARTY_LICENSES.md) file.
+See [Third-Party Licenses](THIRD_PARTY_LICENSES) and [Swift Package Licenses](SWIFTPM_LICENSES) for license terms and credits.
 
 ### Icon credits: [@maxtron95](https://github.com/maxtron95)
 ### Website credits: [@himanshhhhuv](https://github.com/himanshhhhuv)

@@ -105,6 +105,15 @@ if [ ! -d "$DMG_APP_PATH" ]; then
   exit 3
 fi
 
+REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+NOTICE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/boring-notch-dmg.XXXXXX")"
+trap 'rm -rf -- "$NOTICE_DIR"' EXIT
+export DMG_LICENSES_PATH="$NOTICE_DIR/Licenses"
+mkdir -p "$DMG_LICENSES_PATH"
+for notice in LICENSE NOTICE THIRD_PARTY_LICENSES SWIFTPM_LICENSES; do
+  cp "$REPO_DIR/$notice" "$DMG_LICENSES_PATH/$notice.txt"
+done
+
 dmgbuild -s "$SETTINGS" "$DMG_VOLUME_NAME" "$DMG_OUTPUT"
 
 exit $?

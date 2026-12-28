@@ -1,0 +1,20 @@
+Boring Notch fork attribution
+
+This is a modified version of Boring Notch by TheBoredTeam and contributors.
+Original project: https://github.com/TheBoredTeam/boring.notch
+Fork source: https://github.com/Fr0faive/boring.notch
+Upstream baseline: b7611bbf32c627a3427408fc142486900d71a23f
+
+Modifications recorded on 2026-12-28 include the Dev tab and TCP tools, Shelf
+quick actions, build and test status, AI agent notifications, local snippets,
+the focus timer, Docker and Podman controls, cache cleanup, and Prayer Schedule.
+See the fork's Git history for individual changes, dates, and contributors.
+
+The fork is distributed under the GNU General Public License, version 3.
+Recipients may copy, modify, and redistribute it under that license. See
+LICENSE for the full terms, including the warranty disclaimer.
+
+Existing copyright and third-party notices apply to their respective works.
+See THIRD_PARTY_LICENSES and SWIFTPM_LICENSES for copies of those notices.
+For a binary release, use the release page to locate the Corresponding Source
+for that build.
