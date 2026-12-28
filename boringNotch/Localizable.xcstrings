@@ -1301,6 +1301,9 @@
         }
       }
     },
+    "A smaller copy could not be created." : {
+
+    },
     "About" : {
       "localizations" : {
         "ar" : {
@@ -3905,6 +3908,9 @@
         }
       }
     },
+    "Build" : {
+
+    },
     "Calendar" : {
       "localizations" : {
         "ar" : {
@@ -5905,6 +5911,12 @@
         }
       }
     },
+    "Compress Image" : {
+
+    },
+    "Compress Image supports single-frame images." : {
+
+    },
     "Continue" : {
       "localizations" : {
         "ar" : {
@@ -6204,6 +6216,9 @@
           }
         }
       }
+    },
+    "Could not create the ZIP archive." : {
+
     },
     "Could not load TCP listeners." : {
 
@@ -9413,6 +9428,9 @@
           }
         }
       }
+    },
+    "Failed" : {
+
     },
     "Files dropped on the shelf will be shared via this service" : {
       "localizations" : {
@@ -18030,7 +18048,6 @@
       }
     },
     "Running" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -20934,6 +20951,9 @@
         }
       }
     },
+    "Succeeded" : {
+
+    },
     "Support Us" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -21252,6 +21272,12 @@
       }
     },
     "Terminate Process" : {
+
+    },
+    "Test" : {
+
+    },
+    "The selected folder is unavailable." : {
 
     },
     "Time to Full Charge: %lld min" : {
@@ -23654,6 +23680,9 @@
           }
         }
       }
+    },
+    "Zip Folder Without node_modules" : {
+
     }
   },
   "version" : "1.0"
