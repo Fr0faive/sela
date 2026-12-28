@@ -37,6 +37,7 @@ struct ContentView: View {
     @Default(.useMusicVisualizer) var useMusicVisualizer
 
     @Default(.showNotHumanFace) var showNotHumanFace
+    @Default(.agentNotificationsEnabled) private var agentNotificationsEnabled
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
     private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
@@ -87,7 +88,14 @@ struct ContentView: View {
         guard vm.notchState == .closed, !vm.hideOnClosed, vm.effectiveClosedNotchHeight >= 18,
               !coordinator.sneakPeek.show, !coordinator.expandingView.show,
               !coordinator.helloAnimationRunning else { return nil }
-        return devStatus.peek
+        guard let peek = devStatus.peek, peek.kind != .agent || agentNotificationsEnabled else { return nil }
+        return peek
+    }
+
+    private var agentGlow: Color? {
+        guard agentNotificationsEnabled, let status = devStatus.peek, status.kind == .agent,
+              vm.notchState == .open || !vm.hideOnClosed && vm.effectiveClosedNotchHeight >= 18 else { return nil }
+        return status.state.color
     }
 
     var body: some View {
@@ -112,6 +120,13 @@ struct ContentView: View {
                     .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
                     .background(.black)
                     .clipShape(currentNotchShape)
+                    .overlay {
+                        if let agentGlow {
+                            currentNotchShape.stroke(agentGlow, lineWidth: 2)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
                     .overlay(alignment: .top) {
                         Rectangle()
                             .fill(.black)

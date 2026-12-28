@@ -5,12 +5,24 @@ struct DevTaskStatus: Equatable {
     enum Kind: String, CaseIterable {
         case build
         case test
+        case agent
+
+        func accepts(_ state: State) -> Bool {
+            switch self {
+            case .build, .test:
+                state == .running || state == .succeeded || state == .failed
+            case .agent:
+                state == .completed || state == .approvalRequired
+            }
+        }
     }
 
     enum State: String {
         case running
         case succeeded
         case failed
+        case completed
+        case approvalRequired = "approval-required"
     }
 
     let kind: Kind
@@ -28,7 +40,8 @@ struct DevTaskStatus: Equatable {
               parts.percentEncodedPath == "/" + kind.rawValue,
               let params = parts.queryItems,
               let stateValue = params.first(where: { $0.name == "state" })?.value,
-              let state = State(rawValue: stateValue) else { return nil }
+              let state = State(rawValue: stateValue),
+              kind.accepts(state) else { return nil }
 
         let labelParam = params.first { $0.name == "label" }
         guard params.count == (labelParam == nil ? 1 : 2) else { return nil }
@@ -66,11 +79,12 @@ final class DevStatusStore: ObservableObject {
     @Published private(set) var peek: DevTaskStatus?
     private var peekTask: Task<Void, Never>?
 
-    func open(_ urls: [URL]) {
+    func open(_ urls: [URL], agentNotificationsEnabled: Bool) {
         var latest: DevTaskStatus?
         var updated = statuses
         for url in urls {
-            guard let status = DevTaskStatus(url: url) else { continue }
+            guard let status = DevTaskStatus(url: url),
+                  status.kind != .agent || agentNotificationsEnabled else { continue }
             updated[status.kind] = status
             latest = status
         }
@@ -88,6 +102,14 @@ final class DevStatusStore: ObservableObject {
             }
             guard !Task.isCancelled else { return }
             self?.peek = nil
+        }
+    }
+
+    func clearAgentNotification() {
+        statuses.removeValue(forKey: .agent)
+        if peek?.kind == .agent {
+            peekTask?.cancel()
+            peek = nil
         }
     }
 }

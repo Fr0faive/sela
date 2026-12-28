@@ -1,11 +1,13 @@
+import Defaults
 import SwiftUI
 
 struct DevStatusRows: View {
     @ObservedObject private var store = DevStatusStore.shared
+    @Default(.agentNotificationsEnabled) private var agentNotificationsEnabled
 
     var body: some View {
         ForEach(DevTaskStatus.Kind.allCases, id: \.self) { kind in
-            if let status = store.statuses[kind] {
+            if let status = store.statuses[kind], kind != .agent || agentNotificationsEnabled {
                 HStack(spacing: 6) {
                     Label {
                         Text(kind.title)
@@ -64,31 +66,35 @@ private extension DevTaskStatus.Kind {
         switch self {
         case .build: "Build"
         case .test: "Test"
+        case .agent: "AI Agent"
         }
     }
 }
 
-private extension DevTaskStatus.State {
-    var title: LocalizedStringKey {
+extension DevTaskStatus.State {
+    fileprivate var title: LocalizedStringKey {
         switch self {
         case .running: "Running"
         case .succeeded: "Succeeded"
         case .failed: "Failed"
+        case .completed: "Done"
+        case .approvalRequired: "Needs approval"
         }
     }
 
-    var icon: String {
+    fileprivate var icon: String {
         switch self {
         case .running: "hourglass"
-        case .succeeded: "checkmark.circle.fill"
+        case .succeeded, .completed: "checkmark.circle.fill"
         case .failed: "xmark.circle.fill"
+        case .approvalRequired: "exclamationmark.circle.fill"
         }
     }
 
     var color: Color {
         switch self {
-        case .running: .orange
-        case .succeeded: .green
+        case .running, .approvalRequired: .orange
+        case .succeeded, .completed: .green
         case .failed: .red
         }
     }

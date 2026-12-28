@@ -73,7 +73,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        DevStatusStore.shared.open(urls)
+        DevStatusStore.shared.open(urls, agentNotificationsEnabled: Defaults[.agentNotificationsEnabled])
     }
 
     func applicationWillTerminate(_ notification: Notification) {
