@@ -17,7 +17,7 @@ struct DockerContainer: Codable, Identifiable, Sendable {
 
     var action: DockerAction? {
         switch state {
-        case "created", "exited": .start
+        case "created", "configured", "exited", "stopped": .start
         case "running", "restarting", "paused": .stop
         default: nil
         }
@@ -34,6 +34,7 @@ enum DockerAction: String, Codable, Sendable {
 }
 
 struct DockerSnapshot: Codable, Sendable {
+    let engine: ContainerEngine
     let endpoint: String
     let containers: [DockerContainer]
 }
@@ -42,4 +43,11 @@ struct DockerRequest: Codable, Sendable {
     let id: String
     let endpoint: String
     let action: DockerAction
+    let engine: ContainerEngine
+}
+
+enum ContainerEngine: String, Codable, CaseIterable, Sendable {
+    case docker, podman
+
+    var name: String { self == .docker ? "Docker" : "Podman" }
 }

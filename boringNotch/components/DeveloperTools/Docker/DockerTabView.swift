@@ -9,6 +9,7 @@ struct DockerTabView: View {
     private struct PendingStop {
         let container: DockerContainer
         let endpoint: String
+        let engine: ContainerEngine
     }
 
     @State private var snapshot: DockerSnapshot?
@@ -20,6 +21,11 @@ struct DockerTabView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if let snapshot {
+                Text(verbatim: snapshot.engine.name)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
             if let pendingStop {
                 HStack {
                     Text("Stop \(pendingStop.container.name)?")
@@ -28,7 +34,7 @@ struct DockerTabView: View {
                     Button("Cancel") { self.pendingStop = nil }
                     Button("Stop", role: .destructive) {
                         self.pendingStop = nil
-                        perform(.stop, id: pendingStop.container.id, endpoint: pendingStop.endpoint)
+                        perform(.stop, id: pendingStop.container.id, endpoint: pendingStop.endpoint, engine: pendingStop.engine)
                     }
                 }
                 .controlSize(.small)
@@ -36,7 +42,7 @@ struct DockerTabView: View {
                 ScrollView {
                     LazyVStack(spacing: 6) {
                         ForEach(snapshot.containers) { container in
-                            row(container, endpoint: snapshot.endpoint)
+                            row(container, snapshot: snapshot)
                         }
                     }
                 }
@@ -46,7 +52,7 @@ struct DockerTabView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
             } else if snapshot != nil {
-                Text("No Docker containers.")
+                Text("No containers.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
@@ -76,7 +82,7 @@ struct DockerTabView: View {
         }
     }
 
-    private func row(_ container: DockerContainer, endpoint: String) -> some View {
+    private func row(_ container: DockerContainer, snapshot: DockerSnapshot) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: container.name)
@@ -94,9 +100,9 @@ struct DockerTabView: View {
             if let action = container.action {
                 Button(action == .start ? "Start" : "Stop") {
                     if action == .start {
-                        perform(.start, id: container.id, endpoint: endpoint)
+                        perform(.start, id: container.id, endpoint: snapshot.endpoint, engine: snapshot.engine)
                     } else {
-                        pendingStop = PendingStop(container: container, endpoint: endpoint)
+                        pendingStop = PendingStop(container: container, endpoint: snapshot.endpoint, engine: snapshot.engine)
                     }
                 }
                 .buttonStyle(.borderless)
@@ -120,7 +126,7 @@ struct DockerTabView: View {
         }
     }
 
-    private func perform(_ action: DockerAction, id: String, endpoint: String) {
+    private func perform(_ action: DockerAction, id: String, endpoint: String, engine: ContainerEngine) {
         guard !performing, Defaults[.dockerControlsEnabled] else { return }
         performing = true
         generation += 1
@@ -132,7 +138,7 @@ struct DockerTabView: View {
                 performing = false
             }
             do {
-                try await XPCHelperClient.shared.performDockerAction(.init(id: id, endpoint: endpoint, action: action))
+                try await XPCHelperClient.shared.performDockerAction(.init(id: id, endpoint: endpoint, action: action, engine: engine))
             } catch {
                 actionError = error.localizedDescription
             }

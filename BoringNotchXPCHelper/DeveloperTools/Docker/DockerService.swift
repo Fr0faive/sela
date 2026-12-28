@@ -4,56 +4,109 @@ struct DockerService {
     static let shared = DockerService()
     static let queue = DispatchQueue(label: "theboringteam.boringnotch.docker", qos: .utility)
 
-    private let executablePaths: [String]
+    private struct Connection {
+        let key: String
+        let arguments: [String]
+    }
 
-    init(executablePaths: [String]? = nil) {
+    private struct PodmanConnection: Decodable {
+        let name: String
+        let uri: String
+        let identity: String?
+        let isDefault: Bool
+        let isMachine: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case name = "Name"
+            case uri = "URI"
+            case identity = "Identity"
+            case isDefault = "Default"
+            case isMachine = "IsMachine"
+        }
+    }
+
+    private let executablePaths: [ContainerEngine: [String]]
+
+    init(executablePaths: [ContainerEngine: [String]]? = nil) {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         self.executablePaths = executablePaths ?? [
-            "/Applications/Docker.app/Contents/Resources/bin/docker",
-            "/opt/homebrew/bin/docker",
-            "/usr/local/bin/docker",
-            home + "/.docker/bin/docker"
+            .docker: [
+                "/Applications/Docker.app/Contents/Resources/bin/docker", "/opt/homebrew/bin/docker",
+                "/usr/local/bin/docker", home + "/.docker/bin/docker"
+            ],
+            .podman: [
+                "/opt/homebrew/bin/podman", "/usr/local/bin/podman",
+                "/opt/podman/bin/podman", home + "/.local/bin/podman"
+            ]
         ]
     }
 
     func snapshot() throws -> DockerSnapshot {
-        let executable = try dockerExecutable()
-        let endpoint = try localEndpoint(executable: executable)
-        return DockerSnapshot(endpoint: endpoint, containers: try containers(executable: executable, endpoint: endpoint))
+        var lastError: Error = Failure.notInstalled
+        for engine in ContainerEngine.allCases {
+            guard let executable = executable(for: engine) else { continue }
+            do {
+                let connection = try localConnection(engine: engine, executable: executable)
+                let items = try containers(executable: executable, connection: connection, engine: engine)
+                return DockerSnapshot(engine: engine, endpoint: connection.key, containers: items)
+            } catch {
+                lastError = error
+            }
+        }
+        throw lastError
     }
 
     func perform(_ request: DockerRequest) throws {
         guard DockerContainer.isValidID(request.id) else { throw Failure.containerChanged }
-
-        let executable = try dockerExecutable()
-        let endpoint = try localEndpoint(executable: executable)
-        guard endpoint == request.endpoint else { throw Failure.contextChanged }
-        let current = try containers(executable: executable, endpoint: endpoint)
+        guard let executable = executable(for: request.engine) else { throw Failure.notInstalled }
+        let connection = try localConnection(engine: request.engine, executable: executable)
+        guard connection.key == request.endpoint else { throw Failure.contextChanged }
+        let current = try containers(executable: executable, connection: connection, engine: request.engine)
         guard current.contains(where: { $0.id == request.id && $0.action == request.action }) else {
             throw Failure.containerChanged
         }
 
-        _ = try run(executable, ["--host", endpoint, "container", request.action.rawValue, "--", request.id], timeout: 45)
+        _ = try run(executable, connection.arguments + ["container", request.action.rawValue, "--", request.id], timeout: 45)
     }
 
-    private func dockerExecutable() throws -> String {
-        guard let path = executablePaths.first(where: FileManager.default.isExecutableFile(atPath:)) else {
-            throw Failure.notInstalled
+    private func executable(for engine: ContainerEngine) -> String? {
+        executablePaths[engine]?.first(where: FileManager.default.isExecutableFile(atPath:))
+    }
+
+    private func localConnection(engine: ContainerEngine, executable: String) throws -> Connection {
+        switch engine {
+        case .docker:
+            let endpoint = try run(executable, ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
+                .trimmingCharacters(in: .newlines)
+            guard isUnixSocket(endpoint) else { throw Failure.remoteContext }
+            return Connection(key: endpoint, arguments: ["--host", endpoint])
+        case .podman:
+            let output = try run(executable, ["system", "connection", "list", "--format", "json"])
+            let connections = try JSONDecoder().decode([PodmanConnection].self, from: Data(output.utf8))
+            guard let selected = connections.first(where: \.isDefault) else { throw Failure.engineUnavailable }
+            let uri = URLComponents(string: selected.uri)
+            let isLocalMachine = selected.isMachine == true && uri?.scheme == "ssh"
+                && ["127.0.0.1", "::1", "[::1]", "localhost"].contains(uri?.host ?? "")
+            guard isUnixSocket(selected.uri) || isLocalMachine else { throw Failure.remoteContext }
+            let arguments = ["--url=" + selected.uri]
+            if isLocalMachine {
+                guard let identity = selected.identity, identity.hasPrefix("/") else { throw Failure.engineUnavailable }
+                return Connection(key: selected.name + "\n" + selected.uri + "\n" + identity,
+                                  arguments: arguments + ["--identity=" + identity])
+            }
+            return Connection(key: selected.uri, arguments: arguments)
         }
-        return path
     }
 
-    private func localEndpoint(executable: String) throws -> String {
-        let endpoint = try run(executable, ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
-            .trimmingCharacters(in: .newlines)
-        guard endpoint.hasPrefix("unix:///"), endpoint.count > "unix:///".count,
-              endpoint.rangeOfCharacter(from: .controlCharacters) == nil else { throw Failure.remoteContext }
-        return endpoint
+    private func isUnixSocket(_ endpoint: String) -> Bool {
+        endpoint.hasPrefix("unix:///") && endpoint.count > "unix:///".count
+            && endpoint.rangeOfCharacter(from: .controlCharacters) == nil
     }
 
-    private func containers(executable: String, endpoint: String) throws -> [DockerContainer] {
+    private func containers(executable: String, connection: Connection, engine: ContainerEngine) throws -> [DockerContainer] {
         let format = #"{"ID":{{json .ID}},"Names":{{json .Names}},"Image":{{json .Image}},"State":{{json .State}},"Status":{{json .Status}}}"#
-        let output = try run(executable, ["--host", endpoint, "container", "ls", "--all", "--no-trunc", "--format", format])
+        let command = engine == .docker ? ["container", "ls"] : ["ps"]
+        let output = try run(executable, connection.arguments + command + ["--all", "--no-trunc", "--format", format])
         let decoder = JSONDecoder()
         return try output.split(whereSeparator: \.isNewline).map { line in
             try decoder.decode(DockerContainer.self, from: Data(line.utf8))
@@ -115,14 +168,14 @@ struct DockerService {
 
         var errorDescription: String? {
             switch self {
-            case .notInstalled: String(localized: "Docker CLI is not installed.")
-            case .engineUnavailable: String(localized: "Docker is not running or its socket is unavailable.")
-            case .remoteContext: String(localized: "Select a local Docker context in Terminal.")
-            case .contextChanged: String(localized: "The Docker context changed. Choose the container again.")
+            case .notInstalled: String(localized: "Docker and Podman CLIs are not installed.")
+            case .engineUnavailable: String(localized: "The container engine is stopped or unavailable.")
+            case .remoteContext: String(localized: "Select a local Docker context or Podman connection in Terminal.")
+            case .contextChanged: String(localized: "The container connection changed. Choose the container again.")
             case .containerChanged: String(localized: "The container state changed. Choose the container again.")
-            case .timedOut: String(localized: "Docker did not respond in time. Check the container state before retrying.")
+            case .timedOut: String(localized: "The container engine did not respond in time. Check the container state before retrying.")
             case .commandFailed(let detail):
-                detail.isEmpty ? String(localized: "The Docker command failed.") : detail
+                detail.isEmpty ? String(localized: "The container command failed.") : detail
             }
         }
     }

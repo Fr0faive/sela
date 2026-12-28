@@ -9,7 +9,7 @@ private enum DevSection: String, CaseIterable {
         case .activity: "TCP & Status"
         case .focus: "Focus Timer"
         case .snippets: "Snippets"
-        case .docker: "Docker"
+        case .docker: "Containers"
         }
     }
 }
@@ -50,10 +50,8 @@ struct DevTabView: View {
             case .activity:
                 DevActivityView()
             case .focus:
-                HStack(spacing: 10) {
-                    FocusTimerControls()
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                FocusTimerControls()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .snippets:
                 SnippetTabView()
             case .docker:

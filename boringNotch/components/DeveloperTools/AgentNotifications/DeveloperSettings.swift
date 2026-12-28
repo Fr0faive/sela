@@ -24,9 +24,9 @@ struct DeveloperSettings: View {
             }
             FocusTimerSettings()
             Section {
-                Toggle("Docker controls", isOn: $dockerControlsEnabled)
+                Toggle("Container controls", isOn: $dockerControlsEnabled)
             } footer: {
-                Text("List, start, and stop containers in the active local Docker context.")
+                Text("List, start, and stop containers in the local Docker context or Podman connection.")
             }
         }
         .navigationTitle("Developer")
