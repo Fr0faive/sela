@@ -4,9 +4,10 @@ struct FocusTimerControls: View {
     @ObservedObject private var timer = FocusTimer.shared
 
     var body: some View {
-        VStack(spacing: 5) {
-            if let session = timer.session {
+        if let session = timer.session {
+            HStack(spacing: 20) {
                 FocusTimerCountdown(session: session, expanded: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                 Button {
                     timer.stop()
                 } label: {
@@ -16,18 +17,19 @@ struct FocusTimerControls: View {
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .accessibilityLabel("Stop focus timer")
-            } else {
-                Button {
-                    timer.startFromSettings()
-                } label: {
-                    Label("Start Focus", systemImage: "timer")
-                        .font(.headline)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 4)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
             }
+            .padding(.trailing, 12)
+        } else {
+            Button {
+                timer.startFromSettings()
+            } label: {
+                Label("Start Focus", systemImage: "timer")
+                    .font(.headline)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 4)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
         }
     }
 }
