@@ -19,6 +19,17 @@ Open **Settings → Prayer Schedule → Preview Prayer Break** to try the overla
 
 To start a break automatically at prayer time, select your location, enable **Show Full-Screen Prayer Break**, and set the duration. The overlay covers all connected displays. Sela pauses the active media player it controls, and you can resume playback manually after the break.
 
+## Do Not Disturb during Focus Timer
+
+To silence notifications during a work session, create a shortcut named **Sela Focus Timer** in the macOS Shortcuts app:
+
+1. Add **Get Current Focus**. If it returns a value, use **Stop This Shortcut** so the active Focus keeps its existing schedule.
+2. Add **Get Dates from Input** and set its input to **Shortcut Input**. Sela sends the session end time as ISO 8601 text. Get the first date from the results and continue only if it is later than **Current Date**.
+3. Add **Set Focus** in that branch. Set it to turn **Do Not Disturb** on **Until Time**, and set the time to the date from step 2.
+4. In **Sela → Settings → Developer**, enable **Enable Do Not Disturb During Focus**. Set a one-minute focus session, start it, and check that Do Not Disturb turns on in Control Center and ends when the rest session starts. Turn off any Focus that was already active before trying this.
+
+Stopping the timer early leaves Do Not Disturb active until its original end time. You can also turn it off in Control Center.
+
 ## Install
 
 Sela supports macOS 14 Sonoma or later on Apple Silicon and Intel Macs. Get published builds from [Sela Releases](https://github.com/Fr0faive/boring.notch/releases). Open the DMG and move **Sela.app** to Applications. The DMG's **Licenses** folder contains the license and attribution notices.

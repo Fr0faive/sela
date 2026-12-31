@@ -16,6 +16,7 @@ extension Defaults.Keys {
     static let focusMinutes = Key<Int>("focusTimerFocusMinutes", default: 25)
     static let restMinutes = Key<Int>("focusTimerRestMinutes", default: 5)
     static let focusNotchDisplayMode = Key<FocusNotchDisplayMode>("focusNotchDisplayMode", default: .automatic)
+    static let focusTimerDoNotDisturb = Key<Bool>("focusTimerDoNotDisturb", default: false)
 }
 
 extension FocusTimer {
@@ -29,6 +30,10 @@ extension FocusTimer {
             if music.isPlaying {
                 music.pause()
             }
+        },
+        focusDidStart: { deadline in
+            guard Defaults[.focusTimerDoNotDisturb] else { return }
+            FocusDoNotDisturb.start(until: deadline)
         }
     )
 
@@ -44,6 +49,7 @@ struct FocusTimerSettings: View {
     @Default(.focusMinutes) private var focusMinutes
     @Default(.restMinutes) private var restMinutes
     @Default(.focusNotchDisplayMode) private var notchDisplayMode
+    @Default(.focusTimerDoNotDisturb) private var doNotDisturb
 
     var body: some View {
         Section {
@@ -58,8 +64,26 @@ struct FocusTimerSettings: View {
                 }
             }
             .disabled(!enabled)
+            Toggle("Enable Do Not Disturb During Focus", isOn: $doNotDisturb)
+                .disabled(!enabled)
+            if doNotDisturb {
+                DisclosureGroup("Set Up the Shortcuts Integration") {
+                    Text("Create a shortcut named \(FocusDoNotDisturb.shortcutName). Use Get Current Focus and stop the shortcut if a Focus is already active.")
+                    Text("Use Get Dates from Input to read the session end time from Shortcut Input. If the date is in the future, use Set Focus to turn on Do Not Disturb until that date.")
+                    Button("Open Shortcuts") {
+                        if let url = URL(string: "shortcuts://") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+            }
         } footer: {
-            Text("Music pauses when the break starts. Resume playback from your player when you’re ready.")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Music pauses when the break starts. Resume playback from your player when you’re ready.")
+                if doNotDisturb {
+                    Text("If you stop early, Do Not Disturb ends at the original time or when you turn it off in Control Center.")
+                }
+            }
         }
         .onChange(of: enabled) { _, enabled in
             if !enabled {

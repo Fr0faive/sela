@@ -23,11 +23,14 @@ final class FocusTimer: ObservableObject {
 
     private let isEnabled: () -> Bool
     private let pauseMusic: () -> Void
+    private let focusDidStart: (Date) -> Void
     private var task: Task<Void, Never>?
 
-    init(isEnabled: @escaping () -> Bool, pauseMusic: @escaping () -> Void) {
+    init(isEnabled: @escaping () -> Bool, pauseMusic: @escaping () -> Void,
+         focusDidStart: @escaping (Date) -> Void = { _ in }) {
         self.isEnabled = isEnabled
         self.pauseMusic = pauseMusic
+        self.focusDidStart = focusDidStart
     }
 
     func start(focus: Duration, rest: Duration) {
@@ -41,6 +44,9 @@ final class FocusTimer: ObservableObject {
             guard await Self.wait(until: restEndsAt) else { return }
             self?.stop()
         }
+        let focusRemaining = ContinuousClock.now.duration(to: focusEndsAt).components
+        let interval = Double(focusRemaining.seconds) + Double(focusRemaining.attoseconds) / 1e18
+        focusDidStart(Date.now.addingTimeInterval(interval))
     }
 
     func stop() {
